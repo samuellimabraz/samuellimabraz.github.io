@@ -1,33 +1,13 @@
-/**
- * Interface for loss functions
- */
 export interface Loss {
-    /**
-     * Compute the loss between predictions and targets
-     * @param predictions The predicted values from the network
-     * @param targets The target/actual values
-     * @returns The computed loss value
-     */
+    /** Compute the loss between predictions and targets */
     forward(predictions: number[][], targets: number[][]): number;
 
-    /**
-     * Compute the gradient of the loss with respect to the predictions
-     * @param predictions The predicted values from the network
-     * @param targets The target/actual values
-     * @returns The gradient of the loss with respect to predictions
-     */
+    /** Compute the gradient of the loss with respect to the predictions */
     backward(predictions: number[][], targets: number[][]): number[][];
-
-    /**
-     * Get the name of the loss function
-     */
     getName(): string;
 }
 
-/**
- * Mean Squared Error loss function
- * L(y, ŷ) = (1/n) * Σ(y_i - ŷ_i)²
- */
+/** Mean Squared Error loss function. L(y, ŷ) = (1/n) * Σ(y_i - ŷ_i)² */
 export class MSELoss implements Loss {
     forward(predictions: number[][], targets: number[][]): number {
         let sum = 0;
@@ -65,10 +45,7 @@ export class MSELoss implements Loss {
     }
 }
 
-/**
- * Cross-Entropy loss function for multi-class classification
- * L(y, ŷ) = -Σ(y_i * log(ŷ_i))
- */
+/** Cross-Entropy loss function for multi-class classification. L(y, ŷ) = -Σ(y_i * log(ŷ_i)) */
 export class CrossEntropyLoss implements Loss {
     private epsilon: number;
 
@@ -115,10 +92,7 @@ export class CrossEntropyLoss implements Loss {
     }
 }
 
-/**
- * Binary Cross-Entropy loss for binary classification
- * L(y, ŷ) = -(y * log(ŷ) + (1-y) * log(1-ŷ))
- */
+/** Binary Cross-Entropy loss for binary classification. L(y, ŷ) = -(y * log(ŷ) + (1-y) * log(1-ŷ)) */
 export class BinaryCrossEntropyLoss implements Loss {
     private epsilon: number;
 
@@ -168,10 +142,7 @@ export class BinaryCrossEntropyLoss implements Loss {
     }
 }
 
-/**
- * Mean Absolute Error (L1) loss function
- * L(y, ŷ) = (1/n) * Σ|y_i - ŷ_i|
- */
+/** Mean Absolute Error (L1) loss function. L(y, ŷ) = (1/n) * Σ|y_i - ŷ_i| */
 export class MAELoss implements Loss {
     forward(predictions: number[][], targets: number[][]): number {
         let sum = 0;
@@ -213,9 +184,6 @@ export class MAELoss implements Loss {
     }
 }
 
-/**
- * Factory function 
- */
 export function getLoss(name: string): Loss {
     switch (name.toLowerCase()) {
         case 'mse':
