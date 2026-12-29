@@ -1,8 +1,8 @@
-import { ActivationFn, getActivation } from './activation';
+import { type ActivationFn, getActivation } from './activation';
 import { Layer } from './layer';
-import { WeightInitializer } from './initializers';
-import { Optimizer, getOptimizer, Gradients } from './optimizers';
-import { Loss, getLoss } from './loss';
+import type { WeightInitializer } from './initializers';
+import { type Gradients, type Optimizer, type OptimizerConfig, getOptimizer } from './optimizers';
+import { type Loss, getLoss } from './loss';
 
 /**
  * Configuration for creating a neural network
@@ -79,11 +79,6 @@ export interface TrainingConfig {
     batchSize: number;
 
     /**
-     * Noise level for training data
-     */
-    noise: number;
-
-    /**
      * Starting epoch number (for continued training)
      */
     startEpoch?: number;
@@ -119,14 +114,14 @@ export interface TrainingHistory {
     predictions: number[][][];
 
     /**
-     * Training accuracy per epoch
+     * Loss on the test data per epoch, empty when there is no test data
      */
-    trainAccuracy: number[];
+    testLoss: number[];
 
     /**
-     * Testing accuracy per epoch
+     * True when the values grew without limit and the training stopped
      */
-    testAccuracy: number[];
+    diverged: boolean;
 }
 
 /**
@@ -169,7 +164,7 @@ export class NeuralNetwork {
     private weightInitializer?: string;
     private layerInitializers?: string[];
     private optimizerName?: string;
-    private optimizerConfig: any = {};
+    private optimizerConfig: Partial<OptimizerConfig> = {};
     private layerOptimizers: Optimizer[] = [];
     private loss: Loss;
 
@@ -199,8 +194,8 @@ export class NeuralNetwork {
             selectedWeightsTrace: [],
             epochs: [],
             predictions: [],
-            trainAccuracy: [],
-            testAccuracy: []
+            testLoss: [],
+            diverged: false
         };
     }
 
@@ -278,9 +273,9 @@ export class NeuralNetwork {
      * Perform backward pass (backpropagation) through the network
      * @param X_sample Input sample
      * @param Y_sample Target sample
-     * @returns Output gradient and layer gradients
+     * @returns Network output, output gradient and layer gradients
      */
-    backward(X_sample: number[], Y_sample: number[]): { dOutput: number[], layerGradients: Gradients[] } {
+    backward(X_sample: number[], Y_sample: number[]): { output: number[], dOutput: number[], layerGradients: Gradients[] } {
         const networkOutput = this.forward(X_sample);
         const lossGradientVsOutput = this.loss.backward([networkOutput], [Y_sample])[0];
 
@@ -292,7 +287,7 @@ export class NeuralNetwork {
             allLayerGradients.unshift(layerGrad);
             dA_prev = dInput; // Gradient of loss wrt activation of previous layer
         }
-        return { dOutput: lossGradientVsOutput, layerGradients: allLayerGradients };
+        return { output: networkOutput, dOutput: lossGradientVsOutput, layerGradients: allLayerGradients };
     }
 
     /**
@@ -300,7 +295,7 @@ export class NeuralNetwork {
      * @param optimizerName Name of the optimizer
      * @param config Configuration for the optimizer
      */
-    setOptimizer(optimizerName: string, config: any = {}): void {
+    setOptimizer(optimizerName: string, config: Partial<OptimizerConfig> = {}): void {
         this.optimizerName = optimizerName;
         this.optimizerConfig = config; // Store config (e.g. learningRate)
         this.layerOptimizers = []; // Clear existing optimizers
@@ -315,8 +310,7 @@ export class NeuralNetwork {
      */
     updateParameters(allLayerGradients: Gradients[]): void {
         if (allLayerGradients.length !== this.layers.length || allLayerGradients.length !== this.layerOptimizers.length) {
-            console.error("Mismatch between gradients, layers, or optimizers count.");
-            return;
+            throw new Error('Mismatch between gradients, layers, or optimizers count.');
         }
 
         for (let i = 0; i < this.layers.length; i++) {
@@ -407,8 +401,8 @@ export class NeuralNetwork {
      * Get the network parameters
      * @returns Network parameters object
      */
-    getParameters(): any {
-        const parameters: any = {};
+    getParameters(): Record<string, number[][] | number[]> {
+        const parameters: Record<string, number[][] | number[]> = {};
         for (let i = 0; i < this.layers.length; i++) {
             const layerParams = this.layers[i].getParameters();
             parameters[`W${i + 1}`] = layerParams.weights;
@@ -421,15 +415,35 @@ export class NeuralNetwork {
      * Set the network parameters
      * @param parameters Network parameters to set
      */
-    setParameters(parameters: any): void {
+    setParameters(parameters: Record<string, number[][] | number[]>): void {
         for (let i = 0; i < this.layers.length; i++) {
-            if (parameters[`W${i + 1}`] && parameters[`b${i + 1}`]) {
-                this.layers[i].setParameters({
-                    weights: parameters[`W${i + 1}`],
-                    bias: parameters[`b${i + 1}`]
-                });
-            }
+            const weights = parameters[`W${i + 1}`] as number[][] | undefined;
+            const bias = parameters[`b${i + 1}`] as number[] | undefined;
+            if (weights && bias) this.layers[i].setParameters({ weights, bias });
         }
+    }
+
+    /**
+     * Get the layers of the network, from the first hidden layer to the output
+     * @returns The layers themselves, not copies
+     */
+    getLayers(): readonly Layer[] {
+        return this.layers;
+    }
+
+    /**
+     * Forward pass that keeps the answer of every layer
+     * @param input Input sample
+     * @returns Output of each layer, the last one is the output of the network
+     */
+    activations(input: number[]): number[][] {
+        const outputs: number[][] = [];
+        let A = input;
+        for (const layer of this.layers) {
+            A = layer.forward(A);
+            outputs.push(A);
+        }
+        return outputs;
     }
 
     /**
@@ -446,19 +460,12 @@ export class NeuralNetwork {
      * @returns Training history object
      */
     getHistory(): TrainingHistory {
-        // Ensure all arrays in history have consistent lengths for plotting
-        const maxLength = this.history.epochs.length;
         return {
             ...this.history,
-            loss: this.history.loss.slice(0, maxLength),
-            gradientNorm: this.history.gradientNorm.slice(0, maxLength),
-            predictions: this.history.predictions.filter((p, i) => {
-                // Align predictions with epochs where they were recorded
-                // This assumes predictions are pushed when epochs are pushed if applicable
-                return this.history.epochs.includes(this.history.epochs[i]); // Simplified: ensure it's not out of bound
-            }).slice(0, maxLength),
-            trainAccuracy: this.history.trainAccuracy.slice(0, maxLength),
-            testAccuracy: this.history.testAccuracy.slice(0, maxLength),
+            loss: [...this.history.loss],
+            gradientNorm: [...this.history.gradientNorm],
+            epochs: [...this.history.epochs],
+            testLoss: [...this.history.testLoss],
         };
     }
 
@@ -475,15 +482,6 @@ export class NeuralNetwork {
             config.layerInitializers,
             config.loss || 'mse'
         );
-        // Set optimizer config if learningRate is available (from TrainingConfig, not NetworkConfig)
-        // This implies that fromConfig might need TrainingConfig or learningRate separately
-        // For now, default LR used by getOptimizer if not in config.
-        if (config.optimizer) { // This ensures optimizerConfig is set for addLayer
-            model.optimizerName = config.optimizer;
-            // model.optimizerConfig will be {} initially, getOptimizer uses defaults.
-        }
-
-
         let currentInputDim = config.inputDim;
         for (let i = 0; i < config.hiddenDims.length; i++) {
             const activation = getActivation(config.hiddenActivations[i] || 'tanh');
@@ -493,47 +491,11 @@ export class NeuralNetwork {
         const outputActivation = getActivation(config.outputActivation);
         model.addLayer(config.outputDim, outputActivation, currentInputDim, config.hiddenDims.length);
 
-        // If a global optimizer was specified with specific config (e.g. LR), apply it
-        // This is slightly redundant if addLayer already created optimizers, but setOptimizer will replace them
-        // with potentially different config.
-        if (config.optimizer) { // Re-call setOptimizer to ensure config is applied if it includes LR
-            model.setOptimizer(config.optimizer, model.optimizerConfig); // Pass existing config which might be just {}
-        }
         return model;
     }
 
     /**
-     * Compute accuracy of predictions against targets
-     * @param predictions Network predictions
-     * @param targets Target values
-     * @param threshold Classification threshold (for binary classification)
-     * @returns Accuracy as a decimal
-     */
-    computeAccuracy(predictions: number[][], targets: number[][], threshold: number = 0.5): number {
-        let correctCount = 0;
-        const totalCount = predictions.length;
-        if (totalCount === 0) return 0;
-
-        for (let i = 0; i < totalCount; i++) {
-            let correct = true;
-            if (predictions[i].length !== targets[i].length) {
-                // console.warn("Dimension mismatch in accuracy computation");
-                correct = false; // Or handle error
-            } else {
-                for (let j = 0; j < predictions[i].length; j++) {
-                    if (Math.abs(predictions[i][j] - targets[i][j]) > threshold) {
-                        correct = false;
-                        break;
-                    }
-                }
-            }
-            if (correct) correctCount++;
-        }
-        return correctCount / totalCount;
-    }
-
-    /**
-     * Train the network on a dataset
+     * Train the network on a dataset. It stops by itself when the values grow without limit
      * @param X Input features
      * @param Y Target values
      * @param config Training configuration
@@ -543,166 +505,115 @@ export class NeuralNetwork {
      * @param shouldContinue Optional function to check if training should continue
      * @returns Promise resolving to training history
      */
-    train(
+    async train(
         X: number[][],
         Y: number[][],
         config: TrainingConfig,
-        gridPointsForViz: number[][] | null,
+        gridPointsForViz: number[][] | null = null,
         onEpochEnd?: (epoch: number, loss: number, progress: number) => void,
         testData?: { X: number[][], Y: number[][] },
         shouldContinue?: () => boolean
     ): Promise<TrainingHistory> {
-        if (!this.layers.length) {
-            return Promise.reject(new Error("Network has no layers. Add layers before training."));
-        }
-        // Ensure optimizers have the latest learning rate from config
-        this.optimizerConfig.learningRate = config.learningRate;
-        if (this.optimizerName) { // Re-initialize optimizers with new LR
-            this.setOptimizer(this.optimizerName, this.optimizerConfig);
-        }
+        if (!this.layers.length) throw new Error('Network has no layers. Add layers before training.');
+        if (!(config.learningRate > 0)) throw new RangeError('The learning rate must be larger than 0.');
+        if (!(config.numEpochs >= 1)) throw new RangeError('Train for at least one epoch.');
 
-
-        if (!config.startEpoch || config.startEpoch === 0) {
+        const startEpoch = config.startEpoch ?? 0;
+        if (startEpoch === 0) {
             this.history = {
                 loss: [], gradientNorm: [], selectedWeightsTrace: [], epochs: [],
-                predictions: [], trainAccuracy: [], testAccuracy: []
+                predictions: [], testLoss: [], diverged: false
             };
         }
+        // A new run starts the optimizers again, and a continued one keeps their memory
+        if (this.optimizerName && (startEpoch === 0 || this.optimizerConfig.learningRate !== config.learningRate)) {
+            this.setOptimizer(this.optimizerName, { ...this.optimizerConfig, learningRate: config.learningRate });
+        }
 
-        return new Promise((resolve, reject) => {
-            const startEpoch = config.startEpoch || 0;
-            let currentEpoch = startEpoch;
+        for (let epoch = startEpoch; epoch < config.numEpochs; epoch++) {
+            if (shouldContinue && !shouldContinue()) break;
 
-            const trainEpoch = () => {
-                if (shouldContinue && !shouldContinue()) {
-                    console.log('Training interrupted.');
-                    resolve(this.getHistory());
-                    return;
-                }
-                try {
-                    const { epochLoss, epochGradientNorm } = this.trainOneEpoch(X, Y, config);
-                    this.history.loss.push(epochLoss);
-                    this.history.gradientNorm.push(epochGradientNorm);
-                    this.history.epochs.push(currentEpoch);
+            const { epochLoss, epochGradientNorm } = this.trainEpoch(X, Y, config.batchSize);
+            this.history.loss.push(epochLoss);
+            this.history.gradientNorm.push(epochGradientNorm);
+            this.history.epochs.push(epoch);
+            if (testData) this.history.testLoss.push(this.computeCost(this.predict(testData.X), testData.Y));
 
-                    if (currentEpoch % 5 === 0 || currentEpoch === config.numEpochs - 1) {
-                        this.history.selectedWeightsTrace.push(this.getSelectedWeights());
-                        if (gridPointsForViz && gridPointsForViz.length > 0) {
-                            const gridPredictions = this.predict(gridPointsForViz);
-                            this.history.predictions.push(gridPredictions);
-                        } else {
-                            this.history.predictions.push([]); // Keep length consistent
-                        }
-                    }
+            if (epoch % 5 === 0 || epoch === config.numEpochs - 1) {
+                this.history.selectedWeightsTrace.push(this.getSelectedWeights());
+                this.history.predictions.push(gridPointsForViz ? this.predict(gridPointsForViz) : []);
+            }
+            onEpochEnd?.(epoch, epochLoss, ((epoch - startEpoch + 1) / (config.numEpochs - startEpoch)) * 100);
 
-                    if (testData) {
-                        const trainPredictions = this.predict(X);
-                        const testPredictions = this.predict(testData.X);
-                        this.history.trainAccuracy.push(this.computeAccuracy(trainPredictions, Y));
-                        this.history.testAccuracy.push(this.computeAccuracy(testPredictions, testData.Y));
-                    }
-
-                    const progress = ((currentEpoch - startEpoch + 1) / (config.numEpochs - startEpoch)) * 100;
-                    if (onEpochEnd) onEpochEnd(currentEpoch, epochLoss, progress);
-
-                    if (currentEpoch >= config.numEpochs - 1) {
-                        resolve(this.getHistory());
-                    } else {
-                        currentEpoch++;
-                        setTimeout(trainEpoch, 0);
-                    }
-                } catch (error) {
-                    console.error('Error during training epoch:', error);
-                    reject(error);
-                }
-            };
-            trainEpoch();
-        });
+            if (!Number.isFinite(epochLoss)) {
+                this.history.diverged = true;
+                break;
+            }
+            // Give the browser a moment to draw and to answer clicks
+            await new Promise(resolve => setTimeout(resolve, 0));
+        }
+        return this.getHistory();
     }
 
     /**
-     * Train the network for one epoch
+     * Train the network for one epoch, with the samples in a new random order
      * @param X Input features
      * @param Y Target values
-     * @param config Training configuration
-     * @returns Object with epoch loss and gradient norm
+     * @param batchSize Samples used for each update of the weights
+     * @returns Object with epoch loss and gradient norm, both averaged over the batches
      */
-    private trainOneEpoch(
-        X: number[][], Y: number[][], config: TrainingConfig
-    ): { epochLoss: number, epochGradientNorm: number } {
-        const m = X.length;
-        const batchSize = Math.min(config.batchSize, m);
-        const numBatches = Math.ceil(m / batchSize);
+    trainEpoch(X: number[][], Y: number[][], batchSize: number): { epochLoss: number, epochGradientNorm: number } {
+        if (X.length === 0 || X.length !== Y.length) throw new RangeError('The inputs and the targets need the same number of samples, at least one.');
+        if (!Number.isInteger(batchSize) || batchSize < 1) throw new RangeError('The batch size must be a whole number, at least 1.');
+
+        const order = shuffledIndices(X.length);
         let totalLoss = 0;
         let totalGradientNorm = 0;
+        let numBatches = 0;
 
-        for (let b = 0; b < numBatches; b++) {
-            const startIdx = b * batchSize;
-            const endIdx = Math.min(startIdx + batchSize, m);
-            const currentBatchSize = endIdx - startIdx;
-            if (currentBatchSize === 0) continue;
-
-            const batchX = X.slice(startIdx, endIdx);
-            const batchY = Y.slice(startIdx, endIdx);
-
-            const accumulatedGradientsPerLayer: Gradients[] = [];
-            for (let i = 0; i < this.layers.length; i++) {
-                const W = this.layers[i].getParameters().weights;
-                const Bias = this.layers[i].getParameters().bias;
-                accumulatedGradientsPerLayer.push({
-                    dWeights: W.map(row => Array(row.length).fill(0)),
-                    dBias: Array(Bias.length).fill(0)
-                });
-            }
-
-            const batchPredictionsForLoss: number[][] = [];
-            const batchTargetsForLoss: number[][] = [];
-
-            for (let i = 0; i < currentBatchSize; i++) {
-                const x_sample = batchX[i];
-                const y_sample = batchY[i];
-
-                // Forward pass for loss calculation (done per sample then averaged or by loss fn)
-                batchPredictionsForLoss.push(this.forward(x_sample));
-                batchTargetsForLoss.push(y_sample);
-
-                // Backward pass to get gradients for this sample
-                const { layerGradients } = this.backward(x_sample, y_sample);
-
-                // Accumulate gradients
-                for (let layerIdx = 0; layerIdx < layerGradients.length; layerIdx++) {
-                    const grad = layerGradients[layerIdx];
-                    const accGrad = accumulatedGradientsPerLayer[layerIdx];
-                    for (let r = 0; r < grad.dWeights.length; r++) {
-                        for (let c = 0; c < grad.dWeights[r].length; c++) {
-                            accGrad.dWeights[r][c] += grad.dWeights[r][c];
-                        }
-                    }
-                    for (let k = 0; k < grad.dBias.length; k++) {
-                        accGrad.dBias[k] += grad.dBias[k];
-                    }
-                }
-            }
-
-            // Average loss over batch
-            totalLoss += this.loss.forward(batchPredictionsForLoss, batchTargetsForLoss);
-
-            // Average gradients over batch
-            for (const accGrad of accumulatedGradientsPerLayer) {
-                for (let r = 0; r < accGrad.dWeights.length; r++) {
-                    for (let c = 0; c < accGrad.dWeights[r].length; c++) {
-                        accGrad.dWeights[r][c] /= currentBatchSize;
-                    }
-                }
-                for (let k = 0; k < accGrad.dBias.length; k++) {
-                    accGrad.dBias[k] /= currentBatchSize;
-                }
-            }
-
-            this.updateParameters(accumulatedGradientsPerLayer);
-            totalGradientNorm += this.computeGradientNorm(accumulatedGradientsPerLayer);
+        for (let start = 0; start < order.length; start += batchSize) {
+            const batch = order.slice(start, start + batchSize);
+            const { loss, gradientNorm } = this.trainBatch(batch.map(i => X[i]), batch.map(i => Y[i]));
+            totalLoss += loss;
+            totalGradientNorm += gradientNorm;
+            numBatches++;
         }
         return { epochLoss: totalLoss / numBatches, epochGradientNorm: totalGradientNorm / numBatches };
+    }
+
+    /**
+     * Update the weights once, with the average gradient of a batch
+     * @param batchX Input samples
+     * @param batchY Target samples
+     * @returns Loss before the update and norm of the averaged gradient
+     */
+    trainBatch(batchX: number[][], batchY: number[][]): { loss: number, gradientNorm: number } {
+        const { gradients, loss } = this.batchGradients(batchX, batchY);
+        this.updateParameters(gradients);
+        return { loss, gradientNorm: this.computeGradientNorm(gradients) };
+    }
+
+    /**
+     * Average gradient of the loss over a batch
+     * @param batchX Input samples
+     * @param batchY Target samples
+     * @returns Loss and one gradient object for each layer
+     */
+    batchGradients(batchX: number[][], batchY: number[][]): { loss: number, gradients: Gradients[] } {
+        const predictions: number[][] = [];
+        let gradients: Gradients[] = [];
+
+        for (let i = 0; i < batchX.length; i++) {
+            const { output, layerGradients } = this.backward(batchX[i], batchY[i]);
+            predictions.push(output);
+            if (i === 0) gradients = layerGradients;
+            else accumulate(gradients, layerGradients);
+        }
+        for (const { dWeights, dBias } of gradients) {
+            for (const row of dWeights) for (let c = 0; c < row.length; c++) row[c] /= batchX.length;
+            for (let k = 0; k < dBias.length; k++) dBias[k] /= batchX.length;
+        }
+        return { loss: this.computeCost(predictions, batchY), gradients };
     }
 
     /**
@@ -710,16 +621,9 @@ export class NeuralNetwork {
      * @returns Array of selected weights
      */
     private getSelectedWeights(): number[] {
-        const params = this.getParameters();
         const selectedWeights: number[] = [];
-        for (let layer = 1; layer <= this.layers.length; layer++) {
-            const weights = params[`W${layer}`];
-            if (weights && weights.length > 0 && weights[0].length > 0) {
-                const numToTake = Math.min(5, weights[0].length);
-                for (let i = 0; i < numToTake; i++) {
-                    selectedWeights.push(weights[0][i]);
-                }
-            }
+        for (const layer of this.layers) {
+            selectedWeights.push(...layer.weights[0].slice(0, 5));
         }
         return selectedWeights;
     }
@@ -743,4 +647,29 @@ export class NeuralNetwork {
     getLoss(): Loss {
         return this.loss;
     }
-} 
+}
+
+/**
+ * Positions from 0 to n - 1 in a random order
+ */
+function shuffledIndices(n: number): number[] {
+    const order = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+}
+
+/**
+ * Add the gradients of one more sample
+ */
+function accumulate(total: Gradients[], sample: Gradients[]): void {
+    for (let l = 0; l < total.length; l++) {
+        const { dWeights, dBias } = total[l];
+        for (let r = 0; r < dWeights.length; r++) {
+            for (let c = 0; c < dWeights[r].length; c++) dWeights[r][c] += sample[l].dWeights[r][c];
+            dBias[r] += sample[l].dBias[r];
+        }
+    }
+}

@@ -605,7 +605,7 @@ export function getOptimizer(name: string, config: Partial<OptimizerConfig> = {}
                 config.weightDecay || 0,
                 config.initialAccumulatorValue || 0
             );
-        case 'vsgd':
+        case 'vsgd': {
             const vsgdConfig = config as Partial<VSGDConfig>;
             return new VSGDOptimizer(
                 learningRate,
@@ -616,6 +616,7 @@ export function getOptimizer(name: string, config: Partial<OptimizerConfig> = {}
                 vsgdConfig.weightDecay || 0,
                 vsgdConfig.epsilon || 1e-8
             );
+        }
         default:
             return new SGDOptimizer(learningRate);
     }

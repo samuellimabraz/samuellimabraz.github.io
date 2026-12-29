@@ -1,6 +1,6 @@
-import { ActivationFn } from './activation';
-import { WeightInitializer, getInitializer, getInitializerForActivation } from './initializers';
-import { Gradients } from './optimizers';
+import type { ActivationFn } from './activation';
+import { type WeightInitializer, getInitializer, getInitializerForActivation } from './initializers';
+import type { Gradients } from './optimizers';
 
 /**
  * Represents a fully connected layer in a neural network
@@ -16,11 +16,13 @@ export class Layer {
     public weights: number[][];
     public bias: number[];
 
+    /** Neurons that are turned off. They answer 0 and do not learn */
+    private disabled = new Set<number>();
+
     // Cache for backpropagation
     private cache: {
         input?: number[];
         z?: number[];
-        output?: number[];
     };
 
     /**
@@ -51,9 +53,7 @@ export class Layer {
                 this.initializer = initializer;
             }
         } else {
-            this.initializer = getInitializerForActivation(
-                activation.constructor.name.toLowerCase()
-            );
+            this.initializer = getInitializerForActivation(activation.name);
         }
 
         this.weights = this.initializer.initialize(inputDim, outputDim);
@@ -67,29 +67,24 @@ export class Layer {
      * @returns Output after applying weights, bias and activation
      */
     forward(input: number[]): number[] {
-        // Store input for backpropagation
-        this.cache.input = [...input];
-
         // (z = Wx + b)
         const z: number[] = Array(this.outputDim).fill(0);
 
         for (let i = 0; i < this.outputDim; i++) {
+            const row = this.weights[i];
+            let sum = this.useBias ? this.bias[i] : 0;
             for (let j = 0; j < this.inputDim; j++) {
-                z[i] += this.weights[i][j] * input[j];
+                sum += row[j] * input[j];
             }
-
-            if (this.useBias) {
-                z[i] += this.bias[i];
-            }
+            z[i] = sum;
         }
 
-        // Store z values for backpropagation
-        this.cache.z = [...z];
+        // Store input and z values for backpropagation
+        this.cache.input = input;
+        this.cache.z = z;
 
         const output = this.activation.activate(z);
-
-        // Store output for backpropagation
-        this.cache.output = [...output];
+        for (const i of this.disabled) output[i] = 0;
 
         return output;
     }
@@ -101,22 +96,22 @@ export class Layer {
      * @returns Object containing input gradients and weight/bias gradients
      */
     backward(dOutput: number[]): { dInput: number[], gradients: Gradients } {
-        const input = this.cache.input!;
-        const z = this.cache.z!;
-        const m = 1; // Batch size
+        const { input, z } = this.cache;
+        if (!input || !z) throw new Error('Call forward before backward');
 
-        const dZ = dOutput.map((dOut, i) => dOut * this.activation.derivative(z)[i]);
+        const derivative = this.activation.derivative(z);
+        const dZ = dOutput.map((dOut, i) => this.disabled.has(i) ? 0 : dOut * derivative[i]);
 
         // Calculate gradients
         const dWeights: number[][] = Array(this.outputDim).fill(0).map(() => Array(this.inputDim).fill(0));
 
         for (let i = 0; i < this.outputDim; i++) {
             for (let j = 0; j < this.inputDim; j++) {
-                dWeights[i][j] = dZ[i] * input[j] / m;
+                dWeights[i][j] = dZ[i] * input[j];
             }
         }
 
-        const dBias = this.useBias ? dZ.map(val => val / m) : Array(this.outputDim).fill(0);
+        const dBias = this.useBias ? [...dZ] : Array(this.outputDim).fill(0);
 
         // Calculate dInput (for previous layer)
         const dInput: number[] = Array(this.inputDim).fill(0);
@@ -134,6 +129,24 @@ export class Layer {
                 dBias
             }
         };
+    }
+
+    /**
+     * Turn a neuron off, or on again. It keeps its weights
+     * @param index Position of the neuron in the layer
+     * @param enabled Whether the neuron takes part in the answer
+     */
+    setNeuronEnabled(index: number, enabled: boolean): void {
+        if (enabled) this.disabled.delete(index);
+        else this.disabled.add(index);
+    }
+
+    /**
+     * Whether a neuron takes part in the answer
+     * @param index Position of the neuron in the layer
+     */
+    isNeuronEnabled(index: number): boolean {
+        return !this.disabled.has(index);
     }
 
     /**

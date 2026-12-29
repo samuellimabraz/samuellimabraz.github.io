@@ -155,8 +155,8 @@ export class BinaryCrossEntropyLoss implements Loss {
 
             for (let j = 0; j < outputDim; j++) {
                 const clippedPred = Math.max(Math.min(predictions[i][j], 1 - this.epsilon), this.epsilon);
-                // (pred-target)/(pred*(1-pred))
-                gradients[i][j] = (clippedPred - targets[i][j]) / (clippedPred * (1 - clippedPred));
+                // (pred-target)/(pred*(1-pred)), averaged over the outputs as in forward
+                gradients[i][j] = (clippedPred - targets[i][j]) / (clippedPred * (1 - clippedPred)) / outputDim;
             }
         }
 

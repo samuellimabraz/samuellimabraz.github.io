@@ -2,6 +2,9 @@
  * Interface for activation functions (non-linearity to the network)
  */
 export interface ActivationFn {
+    /** Name used by getActivation. The name of the class cannot be used, because it changes when the site is built */
+    readonly name: string;
+
     /**
      * Apply the activation function to input values
      * @param x Input array of values
@@ -21,6 +24,8 @@ export interface ActivationFn {
  * Sigmoid activation function: 1 / (1 + e^(-x))
  */
 export class Sigmoid implements ActivationFn {
+    readonly name = 'sigmoid';
+
     activate(x: number[]): number[] {
         return x.map(val => 1 / (1 + Math.exp(-Math.min(Math.max(val, -500), 500))));
     }
@@ -35,6 +40,8 @@ export class Sigmoid implements ActivationFn {
  * ReLU (Rectified Linear Unit) activation function: max(0, x)
  */
 export class ReLU implements ActivationFn {
+    readonly name = 'relu';
+
     activate(x: number[]): number[] {
         return x.map(val => Math.max(0, val));
     }
@@ -48,6 +55,8 @@ export class ReLU implements ActivationFn {
  * Tanh (Hyperbolic Tangent) activation function: tanh(x)
  */
 export class Tanh implements ActivationFn {
+    readonly name = 'tanh';
+
     activate(x: number[]): number[] {
         return x.map(val => Math.tanh(val));
     }
@@ -61,6 +70,8 @@ export class Tanh implements ActivationFn {
  * Linear activation function: f(x) = x
  */
 export class Linear implements ActivationFn {
+    readonly name = 'linear';
+
     activate(x: number[]): number[] {
         return [...x];
     }
