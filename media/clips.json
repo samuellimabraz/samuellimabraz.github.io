@@ -21,6 +21,7 @@
   "imav26-sim-gate": { "start": 4, "end": 16, "poster": 6 },
   "imav25-platform": { "start": 63.8, "end": 78.1, "poster": 12 },
   "imav25-gate-entry": { "start": 0, "end": 14, "poster": 5 },
+  "imav25-poles": { "start": 27.5, "end": 45, "poster": 5, "crop": "720:880:0:190" },
   "imav25-gate-live": { "start": 1, "end": 9, "poster": 3 },
   "imav25-h-live": { "start": 0, "end": 7.4, "poster": 2 },
   "comp-cbr": { "poster": 6 },

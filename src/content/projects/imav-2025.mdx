@@ -15,6 +15,8 @@ repo: "https://github.com/Black-Bee-Drones/imav-2025"
 files:
   - path: indoor/indoor/missions/gate/states.py
     about: "Searching and aligning with the gate"
+  - path: indoor/indoor/core/states.py
+    about: "Crossing the room between the two missions"
   - path: indoor/indoor/missions/platform/states.py
     about: "Following and landing on the platform"
 builtWith: "Nectar SDK, YOLO, Isaac ROS and Jetson Orin Nano."
@@ -42,7 +44,7 @@ competition:
 
 ## What I did
 
-I wrote both missions and trained the two detectors that guide them. Teammates worked on the first version of the gate mission and on the integration, and the drone used the visual SLAM we had brought to it that year.
+I wrote both missions, the obstacle avoidance between them, and trained the two detectors that guide the drone. Teammates worked on the first version of the gate mission and on the integration, and the drone used the visual SLAM we had brought to it that year.
 
 ## Crossing the tunnel
 
@@ -53,9 +55,21 @@ The front camera looks for the gate, the drone aligns with its center, and then 
   <Clip id="imav25-gate-entry" caption="Entering the arena through the gates." />
 </Row>
 
+## Around the poles
+
+<Side>
+
+The room had poles 30 cm wide and 2.7 m tall between the tunnel and the platform. The drone climbs to 2 m, turns right and crosses the room with the depth camera looking ahead.
+
+The code keeps only what is closer than 1.5 m, groups those points into objects with DBSCAN, and stops the drone when one of them is less than 1.3 m away. If everything is on one side of the image, the drone goes around by the other side. It moves from 50 cm to 1.3 m to that side, more when the obstacle is closer to the middle of the image. Then it flies 2.5 m forward and returns to its line.
+
+<Clip slot="media" id="imav25-poles" caption="The drone passing the orange poles of the arena, filmed from behind the safety net." />
+
+</Side>
+
 ## Landing on the platform
 
-The camera underneath looks for the letter H. The drone centers on it, goes down slowly while it keeps correcting, and lands from less than a meter. A smoke machine could be turned on beside the platform for extra points.
+The camera underneath looks for the letter H. The drone centers on it, goes down slowly while it keeps correcting, and lands from less than a meter. A smoke machine could be turned on beside the platform for extra points. The drawing shows the whole flight, from the tunnel to the landing.
 
 <Diagram name="indoor25" />
 
