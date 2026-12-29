@@ -1,9 +1,9 @@
 ---
-/** a diagram by its name, from components/diagrams */
-import { DRAWINGS } from '~/components/diagrams/drawings';
+/** a diagram by its name, from components/diagrams or components/figures */
 import { FLOWS } from '~/components/diagrams/flows';
-import Drawn from '~/components/diagrams/Drawn.astro';
 import Flow from '~/components/diagrams/Flow.astro';
+import { FIGURES } from '~/components/figures';
+import Figure from '~/components/figures/Figure.astro';
 import Trained from '~/components/diagrams/Trained.astro';
 
 interface Props {
@@ -11,10 +11,10 @@ interface Props {
 }
 const { name } = Astro.props;
 const flow = FLOWS[name];
-const drawing = DRAWINGS[name];
-if (!flow && !drawing && name !== 'trained') throw new Error(`There is no diagram called "${name}" in src/components/diagrams.`);
+const figure = FIGURES[name]?.();
+if (!flow && !figure && name !== 'trained') throw new Error(`There is no diagram called "${name}" in src/components/diagrams.`);
 ---
 
 {flow && <Flow flow={flow} />}
-{drawing && <Drawn drawing={drawing} />}
+{figure && <Figure figure={figure} />}
 {name === 'trained' && <Trained />}

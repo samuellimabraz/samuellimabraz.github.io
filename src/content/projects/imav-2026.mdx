@@ -17,6 +17,8 @@ files:
     about: "The two distances and how they are joined"
   - path: indoor/indoor/states/obstacle/window.py
     about: "Aligning, approaching and crossing"
+  - path: indoor/indoor/states/obstacle/tubes.py
+    about: "The detour around the tubes"
 builtWith: "Nectar SDK, RealSense D435i, YOLO, Isaac ROS and Jetson Orin Nano."
 links:
   - label: "Code"
@@ -49,6 +51,12 @@ It centers until the error stays under 5 cm for ten frames, moves closer slowly 
 <Diagram name="window" />
 
 <Photo name="imav26-window-seg" caption="The window seen by the camera and by the model." />
+
+## Bars and tubes
+
+Between the two windows there are a red bar to fly over, two blue bars to fly under and a group of tubes. The red bar and the first blue one are only 1 m apart, so the drone has to come down between them. It then avoids the tubes with a detour to the right and stops in front of the second window.
+
+<Diagram name="course" />
 
 ## Practicing in simulation
 

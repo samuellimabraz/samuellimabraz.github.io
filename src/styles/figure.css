@@ -1,0 +1,230 @@
+@font-face {
+  font-family: 'Architects Daughter';
+  src: url(/fonts/architects-daughter.woff2) format('woff2');
+  font-display: swap;
+}
+
+/* a drawing with its steps */
+.figure {
+  margin-top: 26px;
+  padding: 26px 26px 22px;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.figure-panels {
+  display: grid;
+  align-items: center;
+  gap: 18px 30px;
+}
+
+.figure.is-pair .figure-panels {
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+}
+
+.figure-panels > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.figure text {
+  font-family: 'Architects Daughter', var(--font);
+  font-size: 15.5px;
+  fill: #1d2622;
+}
+
+.figure text.small {
+  font-size: 12.5px;
+  opacity: 0.75;
+}
+
+.figure text.value {
+  font-size: 17px;
+}
+
+.figure [data-in] {
+  transition: opacity 0.3s;
+}
+
+.figure-time {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.is-ready .figure-time {
+  display: flex;
+}
+
+.figure-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--forest);
+  cursor: pointer;
+}
+
+.figure-play svg {
+  width: 18px;
+  fill: #fff;
+}
+
+.figure-play .pause,
+.figure-play.is-on .play {
+  display: none;
+}
+
+.figure-play.is-on .pause {
+  display: block;
+}
+
+.figure-time input {
+  flex: 1;
+  height: 44px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.figure-time input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--forest) var(--done, 0%), var(--line) var(--done, 0%));
+}
+
+.figure-time input::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--forest) var(--done, 0%), var(--line) var(--done, 0%));
+}
+
+.figure-time input::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--forest);
+  appearance: none;
+}
+
+.figure-time input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--forest);
+}
+
+.figure-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+  counter-reset: step;
+}
+
+.figure-steps button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.42;
+  text-align: left;
+}
+
+/* the text of a button is centered by itself, and here every step starts at the same height */
+@media (min-width: 901px) {
+  .figure-steps button {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+}
+
+.figure-steps b {
+  display: block;
+  font-weight: 620;
+  color: var(--ink);
+  counter-increment: step;
+}
+
+.figure-steps b::before {
+  content: counter(step) ' ';
+  color: var(--rust);
+}
+
+.figure-steps .is-now button {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.figure-steps button:hover {
+  color: var(--ink);
+}
+
+.figure-note {
+  max-width: 44em;
+  padding: 10px 12px 0;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+@media (max-width: 900px) {
+  .figure-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .figure-steps button {
+    padding: 8px 10px;
+  }
+
+  .figure-steps b {
+    display: inline;
+  }
+}
+
+@media (max-width: 700px) {
+  .figure {
+    padding: 14px 12px;
+  }
+
+  .figure.is-pair .figure-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figure text {
+    font-size: 21px;
+  }
+
+  .figure text.small {
+    font-size: 15px;
+  }
+
+  /* the second drawing is narrower, so it already appears larger */
+  .figure.is-pair .figure-panels > svg + svg text {
+    font-size: 16px;
+  }
+
+  .figure.is-pair .figure-panels > svg + svg text.small {
+    font-size: 13px;
+  }
+}
