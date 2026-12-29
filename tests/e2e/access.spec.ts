@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, scrollThrough, test } from './base';
 
-for (const path of ['/', '/projects/nectar-sdk/', '/projects/signature-detection/', '/projects/chunkr-layout/', '/projects/peft-methods/', '/projects/tinyml/', '/projects/emoji-compiler/', '/projects/imav-2024/'])
+for (const path of ['/', '/projects/nectar-sdk/', '/projects/signature-detection/', '/projects/chunkr-layout/', '/projects/peft-methods/', '/projects/tinyml/', '/projects/emoji-compiler/', '/projects/imav-2024/', '/projects/cafedl/', '/projects/cbr-2025/', '/projects/sae-2026/', '/projects/imav-2026/', '/projects/sae-2025/', '/projects/imav-2025/', '/projects/imav-2023/'])
   test(`${path} has no accessibility problems that a tool can find`, async ({ page }) => {
     test.slow(path === '/', 'the first page is long, and the tool looks at every element');
     await page.goto(path);

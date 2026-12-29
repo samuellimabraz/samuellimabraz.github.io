@@ -1,4 +1,4 @@
-import { expect, isWide, test } from './base';
+import { expect, test } from './base';
 
 test('a card opens the project, and the way back returns to the list', async ({ page }) => {
   await page.goto('/');
@@ -73,9 +73,35 @@ test('the page of Chunkr shows its reading order', async ({ page }) => {
   await expect(page.locator('#layout svg text')).toHaveCount(0);
 });
 
+test('a button pressed before its script arrives still works', async ({ page }) => {
+  let arrive = () => {};
+  const held = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route(/_astro\/layout\..*\.js/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  const asked = page.waitForRequest(/_astro\/layout\..*\.js/);
+  await page.goto('/projects/chunkr-layout/');
+  await page.locator('#layout').scrollIntoViewIfNeeded();
+  await asked;
+  await page.getByRole('button', { name: 'Reading order' }).click();
+  arrive();
+  await expect(page.locator('#layout svg text')).toHaveCount(27, { timeout: 15_000 });
+});
+
 test('every arrow of a diagram ends at a box', async ({ page }) => {
   await page.goto('/projects/pid-controller/');
   const flow = page.locator('.flow').first();
   await flow.scrollIntoViewIfNeeded();
-  await expect(flow.locator('.tip')).toHaveCount(isWide(page) || page.viewportSize()!.width > 700 ? 9 : 5);
+  await expect(flow.locator('.arrow')).toHaveCount(page.viewportSize()!.width > 700 ? 9 : 5);
+  /** the distance from the end of each arrow to the nearest box, or to the nearest column on a phone */
+  const gaps = await flow.evaluate((e) => {
+    const outer = e.getBoundingClientRect();
+    const boxes = [...e.querySelectorAll('[data-box], .column')].map((b) => b.getBoundingClientRect());
+    return [...e.querySelectorAll<SVGElement>('.arrow')].map((a) => {
+      const [x, y] = a.dataset.end!.split(' ').map(Number);
+      return Math.min(...boxes.map((b) => Math.hypot(Math.max(b.left - outer.left - x!, 0, x! - b.right + outer.left), Math.max(b.top - outer.top - y!, 0, y! - b.bottom + outer.top))));
+    });
+  });
+  for (const gap of gaps) expect(gap).toBeLessThan(8);
 });
