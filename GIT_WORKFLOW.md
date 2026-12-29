@@ -64,18 +64,19 @@ This document outlines the Git workflow for this project, which follows a develo
 
 ## CI/CD Pipelines
 
-This project uses two GitHub Actions workflows:
+This project uses three GitHub Actions workflows:
 
-1. **Test Build** (`.github/workflows/test-build.yml`):
+1. **Check** (`.github/workflows/check.yml`):
+   - Checks types and lint, runs the unit tests, builds the site and tests it in Chromium, Firefox and WebKit
+   - Called by the other two, and it can also be started by hand
+
+2. **Test Build** (`.github/workflows/test-build.yml`):
    - Triggered on pushes and PRs to the `develop` branch
-   - Builds the project to ensure there are no build errors
-   - Does not deploy the site
-   - Allows you to test changes before promoting to production
+   - Runs Check and does not deploy the site
 
-2. **Deploy to GitHub Pages** (`.github/workflows/deploy.yml`):
+3. **Deploy to GitHub Pages** (`.github/workflows/deploy.yml`):
    - Triggered when changes are pushed to the `main` branch
-   - Always deploys from the `main` branch, never from `develop`
-   - Builds the project and deploys it to GitHub Pages
+   - Runs Check first, and only publishes the files that passed it
 
 ## GitHub Pages Configuration
 
