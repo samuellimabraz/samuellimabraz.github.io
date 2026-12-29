@@ -38,12 +38,21 @@ I had used deep learning libraries and wanted to know what happens inside them. 
 
 ## Inside the library
 
-Every layer has a forward and a backward pass written by hand. The convolution exists twice in the code, once as the textbook loops and once as a single matrix multiplication, which is much faster.
+The library is split into small packages with one job each. A network is a list of layers, and training sends the data forward through them and the gradient back.
 
-<Row>
-  <Photo name="cafedl-layers" caption="The layers of the library and how they inherit from each other." fit />
-  <Photo name="cafedl-activations" caption="Four activation functions in blue and their derivatives in red, plotted by the library." fit />
-</Row>
+<Try name="classes" />
+
+## A fast convolution
+
+The convolution exists twice in the code. The first version is the textbook one, with four loops. The second puts all the windows of the image in one table and does a single matrix multiplication, which is much faster.
+
+<Diagram name="convolution" />
+
+## Activation functions
+
+A layer needs the function to go forward and its derivative to come back, and both are written by hand.
+
+<Photo name="cafedl-activations" caption="Four activation functions in blue and their derivatives in red, plotted by the library." fit />
 
 ## Learning a shape
 
