@@ -12,10 +12,12 @@ You need Node 24.
 npm install
 npm run dev                          # work on it at http://localhost:4321
 npm run build                        # the finished site goes to dist/
-npm run preview -- --host            # open the finished site, also from a phone on the same Wi-Fi
+npm run preview -- --host            # open the finished site
 ```
 
 The first build makes every size of every picture and takes a few minutes. The next ones take seconds.
+
+To open it on a phone, keep the preview running and type the `Network` address it prints, with `http://` and the port. The phone needs to be on the same network, with mobile data and VPN off. A guest network or a second router can keep the two apart.
 
 ## Add a project
 
@@ -32,7 +34,7 @@ The top of the file has the title, the summary, the numbers and the links, and `
 | `<Drawing name="..." caption="..." />` | An SVG from `src/media/drawings/` |
 | `<Row>` | Puts pictures and clips side by side |
 | `<Side>` | Text on the left, and on the right the picture or clip marked with `slot="media"` |
-| `<Diagram name="..." />` | Boxes and arrows, or a drawing with steps, from `src/components/diagrams/` |
+| `<Diagram name="..." />` | Boxes and arrows from `src/components/diagrams/`, or a moving drawing with steps from `src/components/figures/` |
 | `<Table caption="...">` | A Markdown table with a title |
 | `<Try name="..." />` | An interactive piece or a chart from `src/components/widgets/` |
 
@@ -51,6 +53,12 @@ The command needs `ffmpeg`. It makes each clip in the sizes the site uses and a 
 ## The horse
 
 The horse that runs across the page when someone presses H is drawn by `scripts/horse.mjs`, one picture for each of the ten steps of the gallop. `npm run horse` writes them again to `src/media/rider/`, and the phrases are in `src/scripts/gallop.ts`.
+
+## The drawings
+
+The drawings that explain a mission are made in code, with the ink lines of `src/lib/ink/`. Each one is a file in `src/components/figures/`, which gives the picture, the steps and where everything is at each moment. All of it is calculated in the build, so a drawing is always the same and the browser only plays it. The numbers come from the code of the missions, and the comment at the top of each file says from where.
+
+The handwriting is [Architects Daughter](https://fonts.google.com/specimen/Architects+Daughter), by Kimberly Geswein, with the SIL Open Font License. `public/fonts/` has only the characters that the drawings use, so a new symbol needs a new file.
 
 ## Test it
 
@@ -71,6 +79,7 @@ On Linux, WebKit also needs some system libraries, which `sudo npx playwright in
 - `src/scripts/` has what runs in the browser
 - `src/lib/nn/` is the neural network library, with no dependencies, and `src/lib/playground/` is the playground that uses it
 - `src/lib/aruco/` finds the angle of a marker from its corners
+- `src/lib/ink/` draws the ink lines of the drawings and diagrams
 - `public/` is published as it is, with the resume, the certificates and the finished clips
 
 The branches and the deploy are explained in [GIT_WORKFLOW.md](GIT_WORKFLOW.md).
