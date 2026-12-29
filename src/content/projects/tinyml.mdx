@@ -1,0 +1,43 @@
+---
+title: "Counting capacitors on a tiny board"
+area: boards
+order: 10
+when: "2024"
+role: "With José Anderson dos Reis and Tony Albert Lima"
+summary: "A camera board the size of a stamp that finds and counts capacitors by itself, without a computer."
+cover:
+  photo: tinyml-board
+  caption: "The camera board next to one of the capacitors it counts."
+numbers:
+  - value: "3.6 s"
+    label: "per image, measured on our board"
+  - value: "83%"
+    label: "F1 on the test set"
+  - value: "96 × 96"
+    label: "pixels in each image"
+builtWith: "Edge Impulse, FOMO, Arduino and XIAO ESP32S3 Sense."
+links:
+  - label: "Report"
+    url: /docs/tinyml-capacitor-counting.pdf
+  - label: "Try it in Edge Impulse"
+    url: https://studio.edgeimpulse.com/public/431259/live
+---
+
+## The problem
+
+Detect objects with the memory of a microcontroller. The capacitors were a first step toward counting bees at the entrance of a hive.
+
+## How it works
+
+FOMO divides the image in a grid and says which cells hold an object, which is much lighter than drawing boxes. We trained it in Edge Impulse and exported it with 8 bit weights.
+
+<Row>
+  <Clip id="tinyml-live" caption="The board marking each capacitor it finds, live." />
+  <Photo name="tinyml-predictions" caption="Squares are the labels and circles are the predictions, including some mistakes." fit />
+</Row>
+
+## What we learned
+
+The training tool estimated 1.2 seconds per image, but for a different board. Ours took three times longer, and we only knew because we read the log of the real one.
+
+<Photo name="tinyml-log" caption="The log of the real board, with 3554 ms for one image." fit />

@@ -1,0 +1,272 @@
+#competitions {
+  --ink: #fff;
+  --soft: #c6d8c9;
+  --line: #3b5f48;
+  --focus: #ffb066;
+  background: var(--forest);
+  color: #fff;
+}
+
+#course {
+  position: relative;
+  padding-top: 30px;
+}
+
+/* the thin line that joins the markers */
+#course-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 190px;
+  height: 100%;
+  overflow: visible;
+}
+
+#course-line path {
+  fill: none;
+  stroke: #5d8069;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+#course-line .done {
+  stroke: var(--orange);
+  stroke-width: 3;
+}
+
+#course li {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: center;
+  min-height: 200px;
+}
+
+.marker,
+.marker canvas {
+  width: 132px;
+  height: 132px;
+}
+
+.marker {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+
+#course li:nth-child(even) .marker {
+  margin-left: 50px;
+}
+
+.marker span {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% -6px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--deep);
+  color: #d9f2de;
+  font-size: 14px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.marker.is-seen span {
+  opacity: 1;
+}
+
+.competition {
+  display: grid;
+  grid-template-columns: 148px 262px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 32px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+
+li:first-child > .competition {
+  border-top: 0;
+}
+
+.result b {
+  display: block;
+  padding-top: 6px;
+  color: var(--orange);
+  font-size: 50px;
+  font-weight: 660;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.result span {
+  display: block;
+  padding-top: 6px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.result time {
+  display: block;
+  font-size: 16px;
+  color: var(--soft);
+}
+
+.competition .cover {
+  aspect-ratio: 16 / 10.6;
+  border-radius: 12px;
+  background: var(--deep);
+}
+
+.competition h3 {
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.competition em {
+  display: block;
+  padding-top: 3px;
+  color: var(--orange);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.competition p {
+  max-width: 36em;
+  padding-top: 6px;
+  line-height: 1.48;
+  color: var(--soft);
+}
+
+.competition .place {
+  padding-top: 1px;
+}
+
+.competition .credit {
+  font-size: 14.5px;
+}
+
+.competition:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.competition:hover .cover img {
+  scale: 1.03;
+}
+
+@media (max-width: 1180px) {
+  .competition {
+    grid-template-columns: 120px 210px minmax(0, 1fr);
+    gap: 0 22px;
+  }
+}
+
+@media (max-width: 1000px) {
+  #course li {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+
+  .marker,
+  .marker canvas {
+    width: 104px;
+    height: 104px;
+  }
+
+  #course li:nth-child(even) .marker {
+    margin-left: 18px;
+  }
+
+  .competition {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 0 24px;
+  }
+
+  .competition .cover {
+    grid-row: 1 / 3;
+  }
+
+  .result {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+  }
+
+  .result time {
+    order: 3;
+    width: 100%;
+  }
+
+  .result b {
+    padding: 0;
+    font-size: 34px;
+  }
+
+  .competition-text {
+    grid-column: 2;
+    padding-top: 8px;
+  }
+}
+
+@media (max-width: 700px) {
+  #course li {
+    grid-template-columns: 62px minmax(0, 1fr);
+    align-items: start;
+    gap: 0 14px;
+    min-height: 0;
+  }
+
+  .marker,
+  .marker canvas {
+    width: 74px;
+    height: 74px;
+  }
+
+  .marker {
+    margin: 14px 0 0 -8px;
+  }
+
+  #course li:nth-child(even) .marker {
+    margin-left: 2px;
+  }
+
+  .marker span {
+    left: 0;
+    width: 78px;
+    translate: 0 0;
+    padding: 2px 6px;
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  .competition {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 0 26px;
+  }
+
+  .competition .cover,
+  .result,
+  .competition-text {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .result {
+    padding-top: 14px;
+  }
+
+  .competition-text {
+    padding-top: 4px;
+  }
+}

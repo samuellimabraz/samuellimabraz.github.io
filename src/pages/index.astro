@@ -1,0 +1,65 @@
+---
+import About from '~/components/sections/About.astro';
+import Competitions from '~/components/sections/Competitions.astro';
+import Experience from '~/components/sections/Experience.astro';
+import HorseStrip from '~/components/sections/HorseStrip.astro';
+import Opening from '~/components/sections/Opening.astro';
+import Playground from '~/components/sections/Playground.astro';
+import Projects from '~/components/sections/Projects.astro';
+import { LINKS, SITE } from '~/data/site';
+import Base from '~/layouts/Base.astro';
+
+const person = `${SITE.url}#person`;
+/** what search engines read about the person and the article */
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': person,
+      name: SITE.fullName,
+      alternateName: SITE.name,
+      url: SITE.url,
+      email: `mailto:${SITE.email}`,
+      jobTitle: 'Computer Engineer',
+      address: { '@type': 'PostalAddress', addressLocality: 'Itajubá', addressRegion: 'Minas Gerais', addressCountry: 'BR' },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidade Federal de Itajubá' },
+      sameAs: Object.values(LINKS).map((l) => l.url),
+    },
+    {
+      '@type': 'ScholarlyArticle',
+      name: 'Quantum assistant: Specialization of multimodal vision-language models for quantum computing',
+      author: [
+        { '@type': 'Person', '@id': person, name: SITE.fullName },
+        { '@type': 'Person', name: 'João Paulo Reus Rodrigues Leite' },
+      ],
+      datePublished: '2026-08-13',
+      isPartOf: { '@type': 'Periodical', name: 'Expert Systems with Applications', issn: '0957-4174' },
+      volumeNumber: '333',
+      identifier: '10.1016/j.eswa.2026.133931',
+      url: 'https://doi.org/10.1016/j.eswa.2026.133931',
+      license: 'https://creativecommons.org/licenses/by/4.0/',
+    },
+  ],
+};
+---
+
+<Base title={SITE.name} description={SITE.description} schema={schema}>
+  {/* addresses of the previous site, as in /#projects/nectar-sdk, lead to the new pages */}
+  <script is:inline slot="head">
+    (function () {
+      const hash = location.hash.replace(/^#+\/?/, '').replace(/\/$/, '');
+      const project = /^projects\/([\w-]+)$/.exec(hash);
+      const moved = { nn: 'playground', 'nn-playground': 'playground', work: 'experience', extracurricular: 'experience', awards: 'competitions', home: 'top' };
+      if (project) location.replace('/projects/' + project[1] + '/');
+      else if (Object.prototype.hasOwnProperty.call(moved, hash)) history.replaceState(null, '', '#' + moved[hash]);
+    })();
+  </script>
+  <Opening />
+  <Projects />
+  <HorseStrip />
+  <Competitions />
+  <About />
+  <Experience />
+  <Playground />
+</Base>

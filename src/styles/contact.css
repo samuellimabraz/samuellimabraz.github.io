@@ -1,0 +1,150 @@
+#contact {
+  --ink: #fff;
+  --soft: #d9ccbf;
+  --focus: #ffb066;
+  padding-block: clamp(50px, 6vw, 84px) 40px;
+  background: var(--earth);
+  color: #fff;
+}
+
+#contact .wrap {
+  display: grid;
+  gap: 34px;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 56px;
+}
+
+.contact .links {
+  gap: 2px 22px;
+  margin-left: auto;
+}
+
+/* the recording is 1280 wide, and the whole picture fits on the screen */
+.farm {
+  width: min(100%, 1280px, 86vh * 16 / 9);
+  margin-inline: auto;
+}
+
+.mail a {
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 600;
+  text-decoration-color: var(--orange);
+}
+
+#farm {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: #101a13;
+  touch-action: pan-y;
+}
+
+#farm canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#farm > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  pointer-events: none;
+}
+
+.divider svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  max-width: none;
+  height: 44px;
+  translate: -50% -50%;
+  filter: drop-shadow(0 1px 5px rgb(0 0 0 / 0.4));
+}
+
+#farm > input:focus-visible + .divider {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.farm-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.farm-controls select,
+.farm-controls .pause {
+  min-height: 44px;
+  border: 0;
+  background-color: rgb(255 255 255 / 0.94);
+  color: var(--earth);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.farm-controls select {
+  appearance: none;
+  padding: 0 40px 0 18px;
+  border-radius: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5L7 7l5.5-5.5' fill='none' stroke='%23241911' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 17px center;
+  background-size: 13px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .contact .links {
+    margin-left: 0;
+  }
+
+  #farm {
+    aspect-ratio: 4 / 3.3;
+  }
+
+  .farm-controls {
+    top: 10px;
+    right: 10px;
+  }
+
+  .farm-controls .pause {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .farm-controls .pause span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

@@ -1,0 +1,26 @@
+---
+/** a photo, plot or screen with its caption */
+import { photo } from '~/lib/media';
+import Pic from './Pic.astro';
+
+interface Props {
+  name: string;
+  caption: string;
+  /** on white and never cut, for plots, screens and drawings */
+  fit?: boolean;
+  credit?: string;
+  /** opens the full size, for diagrams with small text */
+  zoom?: boolean;
+  /** on screen when the page opens */
+  first?: boolean;
+}
+const { name, caption, fit = false, credit, zoom = false, first = false } = Astro.props;
+const image = photo(name);
+const Frame = zoom ? 'a' : 'div';
+const link = zoom ? { href: image.src, target: '_blank', rel: 'noopener' } : {};
+---
+
+<figure class:list={['media', { fit }]} style={`--ratio:${(image.width / image.height).toFixed(4)};--real:${fit ? image.width + 28 : image.width}px`}>
+  <Frame class="frame" {...link} aria-label={zoom ? `${caption} Open it in full size` : undefined}><Pic image={image} alt={caption} sizes={`(max-width: 700px) 100vw, min(66vw, ${image.width}px)`} quality={fit ? 86 : 78} first={first} /></Frame>
+  <figcaption>{caption}{zoom && <Fragment> <a {...link}>Open it in full size</a></Fragment>}{credit && <span class="credit"> Photo by {credit}.</span>}</figcaption>
+</figure>

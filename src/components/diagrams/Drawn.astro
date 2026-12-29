@@ -1,0 +1,16 @@
+---
+/** a drawing with numbered steps beside it */
+import type { DrawingData } from './drawings';
+import '~/styles/diagrams.css';
+
+interface Props {
+  drawing: DrawingData;
+}
+const { drawing } = Astro.props;
+---
+
+<div class="drawn">
+  <svg viewBox={drawing.box} role="img" aria-label={drawing.label} set:html={drawing.svg} />
+  <ol class="steps">{drawing.steps.map(([title, text]) => <li><b>{title}</b> {text}</li>)}</ol>
+</div>
+{drawing.note && <p class="note-below">{drawing.note}</p>}

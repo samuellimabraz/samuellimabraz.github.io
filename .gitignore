@@ -1,3 +1,9 @@
 node_modules
 dist
-.env 
+.astro
+.env
+test-results
+playwright-report
+reports
+*.tmp.mp4
+.superpowers

@@ -1,0 +1,67 @@
+---
+import { AREAS } from '~/data/areas';
+import { ON_PHONE } from '~/lib/media';
+import { firstSentence, getProjects, pathOf } from '~/lib/projects';
+import Cover from '~/components/media/Cover.astro';
+import PauseButton from '~/components/PauseButton.astro';
+import '~/styles/projects.css';
+
+const projects = await getProjects();
+// the larger cards come first, and the rest follow in the order of the areas
+const cards = [...projects.filter((p) => p.data.featured), ...projects.filter((p) => !p.data.featured)];
+const filters = [{ id: 'all', title: 'All' }, ...AREAS];
+// the filter and the choice between pictures and list are plain form controls, so they work before any script
+const only = AREAS.map((a) => `#projects:has(#area-${a.id}:checked) [data-area]:not([data-area="${a.id}"])`).join(',');
+---
+
+<section id="projects" class="wrap">
+  <div class="projects-head">
+    <h2>Projects</h2>
+    <div class="projects-tools">
+      <PauseButton />
+      <fieldset class="switch">
+        <legend class="quiet">How to show the projects</legend>
+        <label><input class="quiet" type="radio" name="view" id="view-pictures" checked /><span>Pictures</span></label>
+        <label><input class="quiet" type="radio" name="view" id="view-list" /><span>List</span></label>
+      </fieldset>
+    </div>
+  </div>
+  <fieldset class="chips">
+    <legend class="quiet">Filter by area</legend>
+    {filters.map((f) => (
+      <label><input class="quiet" type="radio" name="area" id={`area-${f.id}`} checked={f.id === 'all'} /><span>{f.title}</span></label>
+    ))}
+  </fieldset>
+
+  <ul id="cards">
+    {cards.map((p) => (
+      <li class:list={{ big: p.data.featured }} data-area={p.data.area}>
+        <a class="card" href={pathOf(p.id)} data-astro-prefetch>
+          <Cover cover={p.data.cover} sizes={p.data.featured ? `${ON_PHONE}, (max-width: 1000px) 50vw, 400px` : '(max-width: 700px) 50vw, (max-width: 1000px) 33vw, 235px'} />
+          <h3>{p.data.title}</h3>
+          {p.data.featured ? (
+            <Fragment><p>{firstSentence(p.data.summary)}</p><small>{p.data.featured}</small></Fragment>
+          ) : (
+            <small>{p.data.when}</small>
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div id="rows">
+    {AREAS.map((a) => (
+      <div class="row-group" data-area={a.id}>
+        <h3>{a.title}</h3>
+        {projects.filter((p) => p.data.area === a.id).map((p) => (
+          <a class="row" href={pathOf(p.id)} data-astro-prefetch>
+            <Cover cover={p.data.cover} sizes="104px" small />
+            <div><b>{p.data.title}</b><span>{firstSentence(p.data.summary)}</span></div>
+            <small>{p.data.when}</small>
+          </a>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+<style is:inline set:html={`${only}{display:none}`}></style>

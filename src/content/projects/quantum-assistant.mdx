@@ -1,0 +1,75 @@
+---
+title: "Quantum Assistant"
+area: models
+order: 20
+featured: "Published in Expert Systems with Applications."
+when: "2025 to 2026"
+role: "Graduation project at UNIFEI, with Prof. João Paulo R. R. Leite"
+summary: "A model that can look at a quantum circuit or a chart and write the code for it in Qiskit. I created the data, trained the model and published the work."
+cover:
+  photo: quantum-circuit
+  caption: "One of the circuit diagrams used in the project."
+  fit: true
+numbers:
+  - value: "8,366"
+    label: "examples created, 45% with images"
+  - value: "+17.2"
+    label: "points over the base model"
+  - value: "41.7%"
+    label: "solved on Qiskit HumanEval"
+repo: "https://github.com/samuellimabraz/quantum-assistant"
+files:
+  - path: src/synthetic_data/generators/stages/answer.py
+    about: "Where each answer is written and checked"
+  - path: src/evaluate/evaluators/code.py
+    about: "Running the generated code against its tests"
+  - path: src/finetune/preparer.py
+    about: "Preparing the data for training"
+builtWith: "Python, Qwen3-VL, rsLoRA, ms-swift, vLLM and Qiskit."
+links:
+  - label: "Paper"
+    url: https://doi.org/10.1016/j.eswa.2026.133931
+  - label: "Try it"
+    url: https://huggingface.co/spaces/samuellimabraz/quantum-assistant
+  - label: "Code"
+    url: https://github.com/samuellimabraz/quantum-assistant
+---
+
+## The problem
+
+General models read quantum circuit diagrams poorly and often write Qiskit code that does not run.
+
+## Creating the data
+
+A pipeline turns the Qiskit documentation into questions, answers and the tests that check them. An answer only entered the dataset after its code ran and passed its own test.
+
+<Photo name="quantum-pipeline" caption="The whole pipeline, from the documents to the published dataset." fit zoom />
+
+The sixth phase writes the examples. Each answer that contains code runs with its test, and when it fails the error goes back to the model, which tries to correct it.
+
+<Photo name="quantum-generation" caption="The generation phase in detail, with the tests and the correction loop." fit zoom />
+
+## Training
+
+Qwen3-VL-8B is adapted with rsLoRA, which changes a small part of its weights. The model learns from text and images at the same time.
+
+## Results
+
+The trained model solves more problems than the one it started from on both public benchmarks.
+
+<Photo name="quantum-topic" caption="Problems solved in each topic. My models are on the left of the red line." fit />
+
+<Table caption="Problems solved at the first attempt">
+
+| Benchmark | Base model | After training | Gain |
+| --- | ---: | ---: | ---: |
+| Qiskit HumanEval | 24.50% | 41.72% | +17.22 |
+| Qiskit HumanEval Hard | 14.57% | 30.46% | +15.89 |
+
+</Table>
+
+## Using it
+
+The demo is public and accepts text and images.
+
+<Photo name="quantum-demo" caption="The public demo, with examples from the dataset on the right." />

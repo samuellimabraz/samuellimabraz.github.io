@@ -1,0 +1,40 @@
+---
+title: "Bringing a board to life"
+area: boards
+order: 20
+when: "2023"
+role: "Group of three at UNIFEI. I wrote the firmware"
+summary: "Firmware I wrote in C for a circuit board my group put together. It watches two inputs, shows them on a display and raises an alarm when something is out of range."
+cover:
+  clip: pble-board
+  caption: "Changing the limits with the buttons until the alarm goes off."
+repo: "https://github.com/samuellimabraz/BoardBring-Up-PIC18F4550"
+files:
+  - path: src/stateMachine.c
+    about: "The state machine"
+  - path: src/lcd.c
+    about: "The display driver"
+builtWith: "C, PIC18F4550, I2C and MPLAB X."
+links:
+  - label: "Code"
+    url: https://github.com/samuellimabraz/BoardBring-Up-PIC18F4550
+---
+
+## How it works
+
+A state machine reacts to events from the keypad, the clock and the analog inputs, so the program never waits for one of them. A reading out of range becomes an event like a key press.
+
+<Photo name="board-states" caption="The states of the firmware, with the events that move it from one screen to another." fit />
+
+## A detail I like
+
+The limits, the language and the last screen are kept in the spare memory of the clock chip, so they survive when the power goes out.
+
+## The board
+
+We soldered the components and tested each part before running the complete program.
+
+<Row>
+  <Photo name="board-top" caption="The front, with the display, the keypad and the potentiometer." />
+  <Photo name="board-bottom" caption="The back of the same board." />
+</Row>

@@ -1,0 +1,58 @@
+---
+title: "IMAV 2023"
+summary: "An indoor challenge in Aachen. The drone picks up a load, follows a colored rope on the floor and releases the load in the right place. We were the only team to fly it fully autonomously, and finished third."
+cover:
+  clip: imav23-landing
+  caption: "Crossing part of the course in Aachen and landing on a printed marker."
+numbers:
+  - value: "3rd"
+    label: "indoors"
+  - value: "2"
+    label: "awards"
+  - value: "0.12 m/s"
+    label: "along the rope"
+repo: "https://github.com/Black-Bee-Drones/imav2023-indoor"
+files:
+  - path: indoor/src/state_machine.py
+    about: "The whole mission in one file"
+  - path: indoor/src/follow_line/LineDetector.py
+    about: "Three ways of finding the line"
+builtWith: "ROS, OpenCV, ArUco, SMACH, Raspberry Pi and Intel T265."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/imav2023-indoor
+  - label: "Awards"
+    url: https://www.imavs.org/imav2023-awards/
+  - label: "Event"
+    url: https://www.imavs.org/2023/
+competition:
+  marker: 0
+  date: "2023-09-01"
+  place: "Aachen, Germany"
+  result: "3rd"
+  resultNote: "indoors"
+  award: "Special Achievement Award for highly automated operation"
+  photo: imav23-certs
+  position: "50% 55%"
+  mine: "I was the main author of the mission software in my first year, and we were the only team to fly the mission fully autonomously."
+---
+
+## What I did
+
+I was the main author of the mission software, in my first months on the team. It has the state machine, the line following and the centering on the markers.
+
+<Photo name="imav23-drone" caption="The first drone I worked on." />
+
+## Following the rope
+
+The software isolates the color of the rope in the image and fits a line to it. Two controllers use the position and the angle of that line to keep the drone over the rope as it moves forward. Very small errors are ignored, so the drone does not react to everything it sees.
+
+<Diagram name="line23" />
+
+<Clip id="line-23-live" caption="Testing the line detector on the floor of the lab." />
+
+## Result
+
+Third place indoors, and the Special Achievement Award for highly automated operation in the stacking challenge.
+
+<Photo name="imav23-windows" caption="The drone between the window frames in Aachen." />

@@ -1,0 +1,22 @@
+---
+/** an interactive piece or chart by its name, from components/widgets */
+import Confusion from '~/components/widgets/Confusion.astro';
+import Layout from '~/components/widgets/Layout.astro';
+import Order from '~/components/widgets/Order.astro';
+import Peft from '~/components/widgets/Peft.astro';
+import Signature from '~/components/widgets/Signature.astro';
+import '~/styles/widgets.css';
+
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const WIDGETS = { confusion: Confusion, layout: Layout, order: Order, peft: Peft, signature: Signature };
+if (!(name in WIDGETS)) throw new Error(`There is no interactive piece called "${name}" in src/components/widgets.`);
+---
+
+{name === 'confusion' && <Confusion />}
+{name === 'layout' && <Layout />}
+{name === 'order' && <Order />}
+{name === 'peft' && <Peft />}
+{name === 'signature' && <Signature />}

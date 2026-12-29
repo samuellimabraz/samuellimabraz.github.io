@@ -1,0 +1,34 @@
+---
+title: "RoboArm"
+area: robots
+order: 40
+when: "2023 to 2024"
+role: "Fundação Asimo, UNIFEI, with a colleague"
+summary: "A small robotic arm that you move by moving your hand in front of a webcam. I made it to teach computer vision in public schools."
+cover:
+  photo: roboarm
+  caption: "The arm, with four small servos."
+repo: "https://github.com/Fundacao-Asimo/RoboArm"
+files:
+  - path: src/main.py
+    about: "From the webcam to the servos"
+  - path: src/control/RoboArm.py
+    about: "Commands for the arm"
+builtWith: "Python, OpenCV, MediaPipe and Arduino."
+links:
+  - label: "Code"
+    url: https://github.com/Fundacao-Asimo/RoboArm
+---
+
+## The idea
+
+Students understand computer vision faster when their own hand moves something real.
+
+## How it works
+
+MediaPipe finds the points of the hand. Their position becomes the rotation of the base, the height, the reach and the claw, and an Arduino moves the servos.
+
+<Row>
+  <Clip id="roboarm-sim" caption="The position of the hand becomes the values for each servo. Here without the arm connected." />
+  <Photo name="roboarm-wiring" caption="How the four servos connect to the Arduino." fit />
+</Row>

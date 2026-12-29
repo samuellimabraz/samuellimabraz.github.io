@@ -1,0 +1,50 @@
+---
+import { LINKS, SITE } from '~/data/site';
+import PauseButton from '~/components/PauseButton.astro';
+import { clip, poster } from '~/lib/media';
+import '~/styles/contact.css';
+
+const VIEWS = [
+  { id: 'depth', label: 'Depth' },
+  { id: 'detect', label: 'Detection' },
+  { id: 'pose', label: 'Keypoints' },
+  { id: 'motion', label: 'Motion' },
+  { id: 'edges', label: 'Edges' },
+];
+const still = poster('farm-depth');
+// the widths of each view, and the ones that also exist in AV1, which is smaller
+const files = Object.fromEntries(VIEWS.map((v) => [v.id, clip(`farm-${v.id}`).sizes.map((s) => ({ w: s.w, av1: s.av1Bytes > 0 }))]));
+---
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <h2>Contact</h2>
+      <p class="mail"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p class="links">
+        {Object.values(LINKS).map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label}</a>)}
+      </p>
+    </div>
+    <div class="farm">
+      <div id="farm" data-still={still.src} data-files={JSON.stringify(files)} class="needs-js">
+        <canvas role="img" aria-label="Horses and cows at the farm, with the picture on the left and the view of the computer on the right"></canvas>
+        <input type="range" min="0" max="100" value="34" aria-label="Where the picture ends and the computer view begins" />
+        <div class="divider">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#fff"></circle><path d="M17 15L10 22L17 29M27 15L34 22L27 29" fill="none" stroke="#241911" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <div class="farm-controls">
+          <label>
+            <span class="quiet">What the computer looks for</span>
+            <select>{VIEWS.map((v) => <option value={v.id}>{v.label}</option>)}</select>
+          </label>
+          <PauseButton />
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { whenNear } from '~/scripts/when-near';
+  whenNear('#farm', () => import('~/scripts/farm'));
+</script>

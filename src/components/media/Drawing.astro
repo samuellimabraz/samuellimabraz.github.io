@@ -1,0 +1,16 @@
+---
+/** an SVG drawing from src/media/drawings, with its caption. It uses the font of the page */
+import { drawing } from '~/lib/media';
+
+interface Props {
+  name: string;
+  caption: string;
+}
+const { name, caption } = Astro.props;
+const Svg = drawing(name);
+---
+
+<figure class="media fit" style={`--ratio:${(Svg.width / Svg.height).toFixed(4)};--real:${Svg.width * 1.4}px`}>
+  <div class="frame drawing"><Svg width={null} height={null} role="img" aria-label={caption} /></div>
+  <figcaption>{caption}</figcaption>
+</figure>

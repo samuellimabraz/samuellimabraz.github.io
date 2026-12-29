@@ -1,0 +1,49 @@
+---
+/**
+ * What each way of fine-tuning trains. The dark blocks are frozen and the orange ones are trained. The numbers are the ones
+ * counted in the notebook of the article.
+ */
+import '~/styles/diagrams.css';
+
+const METHODS = [
+  { name: 'Full training', share: '100%', text: 'Every weight of the model changes, and all of them need memory for the gradients.' },
+  { name: 'LoRA', share: '5.92%', text: 'The weights stay frozen. Two thin matrices beside them learn the difference.' },
+  { name: 'QLoRA', share: '1.15%', text: 'The same idea, with the frozen weights stored in 4 bits, so the model itself is smaller.' },
+  { name: 'IA3', share: '0.13%', text: 'No new matrices. One vector learns how much to raise or lower each output.' },
+];
+const FROZEN = '#8fa596';
+const TRAINED = '#e2711a';
+const grid = (n: number) => Array.from({ length: n * n }, (_, i) => [i % n, Math.floor(i / n)] as const);
+---
+
+<div class="trained">
+  {METHODS.map((m, k) => (
+    <div>
+      <svg viewBox="0 0 220 132" aria-hidden="true">
+        <g transform="translate(14 14)">
+          {k === 2 ? (
+            grid(5).map(([x, y]) => <rect x={x * 21} y={y * 21} width="19" height="19" rx="2" fill={FROZEN} />)
+          ) : (
+            grid(13).map(([x, y]) => <rect x={x * 8.05} y={y * 8.05} width="7" height="7" rx="1" fill={k === 0 ? TRAINED : FROZEN} />)
+          )}
+        </g>
+        {(k === 1 || k === 2) && (
+          <g fill={TRAINED}>
+            <rect x={k === 1 ? 140 : 144} y="14" width={k === 1 ? 14 : 8} height="103" rx="2" />
+            <rect x="166" y="14" width="44" height={k === 1 ? 14 : 8} rx="2" />
+            <path d="M124 66H134M129 61V71" stroke="#16211b" stroke-width="2" stroke-linecap="round" fill="none" />
+          </g>
+        )}
+        {k === 3 && (
+          <g>
+            <rect x="142" y="14" width="7" height="103" rx="2" fill={TRAINED} />
+            <path d="M126 62L133 69M133 62L126 69" stroke="#16211b" stroke-width="2" stroke-linecap="round" />
+          </g>
+        )}
+      </svg>
+      <p><b>{m.name}</b><strong>{m.share}</strong></p>
+      <p>{m.text}</p>
+    </div>
+  ))}
+</div>
+<p class="note-below">Orange is what the training changes, and the percentage is its share of the parameters. IA3 trains 290,176 of 222.9 million. For QLoRA the total is 153.9 million, because its weights are packed when they are loaded.</p>

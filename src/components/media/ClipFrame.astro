@@ -1,0 +1,40 @@
+---
+/**
+ * The still of a clip. scripts/player.ts puts the video over it when the clip is on screen, so the page
+ * never downloads a clip that nobody sees. Without JavaScript the browser shows its own video player.
+ */
+import { clip, poster } from '~/lib/media';
+import Pic from './Pic.astro';
+
+interface Props {
+  id: string;
+  alt: string;
+  sizes: string;
+  first?: boolean;
+  position?: string;
+  /** a play and pause button on the clip */
+  button?: boolean;
+  native?: boolean;
+}
+const { id, alt, sizes, first, position, button = false, native = button } = Astro.props;
+const info = clip(id);
+const widths = info.sizes.map((s) => s.w);
+---
+
+<div class="clip" data-clip={id} data-widths={widths.join()} data-av1={info.sizes.filter((s) => s.av1Bytes).map((s) => s.w).join()} style={position && `--position:${position}`}>
+  <Pic image={poster(id)} alt={alt} sizes={sizes} first={first} position={position} max={1280} />
+  {button && (
+    <button type="button" class="clip-button needs-js" aria-label={`Play the clip. ${alt}`}>
+      <i />
+    </button>
+  )}
+  {native && (
+    <noscript>
+      <video controls muted playsinline preload="none">
+        {info.sizes.slice(-1).map((s) => (
+          <source src={`/media/clips/${id}-${s.w}.mp4`} type="video/mp4" />
+        ))}
+      </video>
+    </noscript>
+  )}
+</div>

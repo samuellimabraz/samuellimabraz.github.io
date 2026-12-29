@@ -1,0 +1,21 @@
+---
+/** horizontal bars with their value. One of them can stand out */
+interface Props {
+  rows: [name: string, value: number][];
+  max: number;
+  label: string;
+  highlight?: string;
+  digits?: number;
+  unit?: string;
+}
+const { rows, max, label, highlight, digits = 1, unit = '' } = Astro.props;
+---
+
+<dl class="bars" aria-label={label}>
+  {rows.map(([name, value]) => (
+    <div class:list={{ highlight: name === highlight }}>
+      <dt>{name}</dt>
+      <dd><i style={`--value:${(value / max).toFixed(4)}`}></i><b>{value.toFixed(digits)}{unit}</b></dd>
+    </div>
+  ))}
+</dl>
