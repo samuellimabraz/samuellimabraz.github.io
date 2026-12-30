@@ -3,7 +3,7 @@ import { expect, test } from './base';
 const FIGURES = [['sae-2026', 1], ['imav-2026', 1], ['imav-2025', 1], ['cbr-2025', 2], ['sae-2025', 1], ['imav-2023', 1], ['cafedl', 1]] as const;
 
 for (const [id, count] of FIGURES) {
-  test(`the drawing of ${id} plays, pauses and goes to a step`, async ({ page }) => {
+  test(`the drawing of ${id} waits, plays, pauses and goes to a step`, async ({ page }) => {
     await page.goto(`/projects/${id}/`);
     const figures = page.locator('[data-figure]');
     await expect(figures).toHaveCount(count);
@@ -11,8 +11,17 @@ for (const [id, count] of FIGURES) {
       const moment = figure.locator('input');
       const button = figure.locator('.figure-play');
       await figure.locator('.figure-panels').scrollIntoViewIfNeeded();
+      await expect(figure).toHaveClass(/is-ready/);
+      await expect(button).toHaveAccessibleName('Play the drawing');
+      const still = Number(await moment.inputValue());
+      expect(still).toBeGreaterThan(0);
+      await page.waitForTimeout(400);
+      expect(Number(await moment.inputValue())).toBe(still);
+      // the first Play starts from the beginning, before the moment of the still
+      await button.click();
       await expect(button).toHaveAccessibleName('Pause the drawing');
       const before = Number(await moment.inputValue());
+      expect(before).toBeLessThan(still);
       await expect.poll(async () => Number(await moment.inputValue())).toBeGreaterThan(before + 0.3);
       await button.click();
       await expect(button).toHaveAccessibleName('Play the drawing');
@@ -27,6 +36,40 @@ for (const [id, count] of FIGURES) {
     }
   });
 }
+
+test('a drawing stops at the end, waits off screen and obeys the Pause of the site', async ({ page }) => {
+  await page.goto('/projects/cafedl/');
+  const figure = page.locator('[data-figure]');
+  const button = figure.locator('.figure-play');
+  const moment = figure.locator('input');
+  const now = async () => Number(await moment.inputValue());
+  await figure.locator('.figure-panels').scrollIntoViewIfNeeded();
+  await expect(figure).toHaveClass(/is-ready/);
+  const end = Number(await moment.getAttribute('max'));
+
+  await moment.fill(String(end - 0.6));
+  await button.click();
+  await expect(button).toHaveAccessibleName('Pause the drawing');
+  await expect(button).toHaveAccessibleName('Play the drawing', { timeout: 10_000 });
+  expect(await now()).toBeGreaterThan(end - 0.2);
+
+  await button.click();
+  await expect.poll(now).toBeGreaterThan(0.2);
+  expect(await now()).toBeLessThan(end - 1);
+  const place = await page.evaluate(() => scrollY);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(button).toHaveAccessibleName('Play the drawing');
+  await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), place);
+  await expect(button).toHaveAccessibleName('Pause the drawing');
+
+  // pressed from the page, because reaching the button at the end of the page would take the drawing off the screen
+  const press = () => page.evaluate(() => document.querySelector<HTMLElement>('[data-pause]')!.click());
+  await press();
+  await expect(button).toHaveAccessibleName('Play the drawing');
+  await press();
+  await page.waitForTimeout(300);
+  await expect(button).toHaveAccessibleName('Play the drawing');
+});
 
 test('a drawing waits when the visitor asked for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

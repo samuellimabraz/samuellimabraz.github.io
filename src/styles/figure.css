@@ -60,20 +60,26 @@
   display: flex;
 }
 
+/* as wide with one word as with the other, so the line beside it stays still */
 .figure-play {
-  display: grid;
+  display: flex;
   flex: none;
-  place-items: center;
-  width: 44px;
+  align-items: center;
+  gap: 8px;
+  width: 102px;
   height: 44px;
-  padding: 0;
+  padding: 0 0 0 18px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 24px;
   background: var(--forest);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .figure-play svg {
+  flex: none;
   width: 18px;
   fill: #fff;
 }

@@ -1,9 +1,9 @@
 /**
- * Plays the drawings of the project pages. A drawing plays while it is on screen, unless the visitor paused the site or asked
- * for less motion. Choosing a step or dragging the line below it stops it there.
+ * Plays the drawings of the project pages. A drawing opens on one clear moment and only moves when the visitor presses Play. It
+ * waits while it is off screen and stops at the end. Choosing a step or dragging the line below it stops it there.
  */
 import { type Pose, shape, type Track, transform } from '~/lib/ink/figure';
-import { isOn, onChange } from './player';
+import { onChange } from './player';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const DEFAULT = [0, 0, 1, 0, 1] as const;
@@ -19,9 +19,14 @@ const start = (figure: HTMLElement) => {
   const range = figure.querySelector<HTMLInputElement>('input')!;
   const button = figure.querySelector<HTMLButtonElement>('.figure-play')!;
 
+  const word = button.querySelector('span')!;
+
   let time = Number(range.value);
   let playing = false;
-  let touched = false;
+  /** the visitor pressed Play, so it goes on when it comes back to the screen */
+  let wanted = false;
+  /** nobody has moved it yet, so Play starts from the beginning and not from the still */
+  let fresh = true;
   let seen = false;
   let last = 0;
   let current = -1;
@@ -68,40 +73,40 @@ const start = (figure: HTMLElement) => {
 
   const frame = (now: number) => {
     if (!playing) return;
-    time += Math.min(0.1, (now - last) / 1000);
+    // the time of the first frame can be a little before the click that asked for it
+    time += Math.min(0.1, Math.max(0, now - last) / 1000);
     last = now;
-    // it rests at the end before starting again
-    if (time > total + 1.5) time = 0;
-    const real = time;
-    time = Math.min(time, total - 0.001);
+    if (time >= total) return hold(total);
     show();
-    time = real;
     requestAnimationFrame(frame);
   };
   const set = (value: boolean) => {
     if (value === playing) return;
     playing = value;
     button.classList.toggle('is-on', playing);
-    button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} the drawing`);
+    word.textContent = playing ? 'Pause' : 'Play';
+    button.setAttribute('aria-label', `${word.textContent} the drawing`);
     if (!playing) return;
     last = performance.now();
     requestAnimationFrame(frame);
   };
-  const decide = () => set(seen && !document.hidden && !touched && isOn());
-  const hold = (value: number) => {
-    touched = true;
+  const decide = () => set(wanted && seen && !document.hidden);
+  const stop = () => {
+    wanted = false;
     set(false);
+  };
+  const hold = (value: number) => {
+    fresh = false;
+    stop();
     time = Math.min(value, total - 0.001);
     show();
   };
 
   button.addEventListener('click', () => {
-    if (playing) {
-      touched = true;
-      set(false);
-      return;
-    }
-    if (time >= total - 0.05) time = 0;
+    if (playing) return stop();
+    if (fresh || time >= total - 0.05) time = 0;
+    fresh = false;
+    wanted = true;
     set(true);
   });
   range.addEventListener('input', () => hold(Number(range.value)));
@@ -109,22 +114,15 @@ const start = (figure: HTMLElement) => {
     // the end of a step is where it can be read best
     hold(starts[i]! + seconds[i]! * 0.98);
   }));
+  // the Pause of the whole site also stops the drawings, and its Play leaves them waiting
   onChange((on) => {
-    if (!on) set(false);
-    else {
-      touched = false;
-      decide();
-    }
+    if (!on) stop();
   });
-  document.addEventListener('visibilitychange', () => (document.hidden ? set(false) : decide()));
+  document.addEventListener('visibilitychange', decide);
   new IntersectionObserver(
     ([entry]) => {
       seen = entry!.isIntersecting;
-      if (!seen) set(false);
-      else {
-        if (current < 0 && isOn()) time = 0;
-        decide();
-      }
+      decide();
     },
     { threshold: 0.35 },
   ).observe(figure);
