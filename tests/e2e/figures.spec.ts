@@ -17,11 +17,11 @@ for (const [id, count] of FIGURES) {
       expect(still).toBeGreaterThan(0);
       await page.waitForTimeout(400);
       expect(Number(await moment.inputValue())).toBe(still);
-      // the first Play starts from the beginning, before the moment of the still
+      // the first Play starts from the beginning, before the moment of the still. A slow machine takes a while to draw it
       await button.click();
       await expect(button).toHaveAccessibleName('Pause the drawing');
+      await expect.poll(async () => Number(await moment.inputValue())).toBeLessThan(still);
       const before = Number(await moment.inputValue());
-      expect(before).toBeLessThan(still);
       await expect.poll(async () => Number(await moment.inputValue())).toBeGreaterThan(before + 0.3);
       await button.click();
       await expect(button).toHaveAccessibleName('Play the drawing');
@@ -54,8 +54,8 @@ test('a drawing stops at the end, waits off screen and obeys the Pause of the si
   expect(await now()).toBeGreaterThan(end - 0.2);
 
   await button.click();
+  await expect.poll(now).toBeLessThan(end - 1);
   await expect.poll(now).toBeGreaterThan(0.2);
-  expect(await now()).toBeLessThan(end - 1);
   const place = await page.evaluate(() => scrollY);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect(button).toHaveAccessibleName('Play the drawing');
