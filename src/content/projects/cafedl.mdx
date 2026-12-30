@@ -2,20 +2,13 @@
 title: "CafeDL"
 area: models
 order: 40
-featured: "Eight optimizers and every gradient written by hand."
+featured: "Every gradient written by hand."
 when: "2023 to 2024"
 role: "Started for two university courses"
 summary: "A small deep learning library I wrote from scratch in Java. I used it to train a network that guesses what you are drawing, inside a game."
 cover:
   clip: cafedl-game
   caption: "The network thinks I am drawing a triangle until the tree gets its leaves. This runs on my own library."
-numbers:
-  - value: "8"
-    label: "optimizers, from SGD to Adam"
-  - value: "7"
-    label: "activation functions"
-  - value: "0"
-    label: "automatic differentiation"
 repo: "https://github.com/samuellimabraz/cafedl"
 files:
   - path: src/main/java/br/cafedl/neuralnetwork/core/layers/Dense.java
@@ -34,7 +27,7 @@ links:
 
 ## Why
 
-I had used deep learning libraries and wanted to know what happens inside them. ND4J does only the array math, and I wrote the layers, the losses, the optimizers and the training loop.
+I had used deep learning libraries and wanted to know what happens inside them. ND4J does only the array math, and I wrote the layers, the losses, the optimizers and the training loop. There is no automatic differentiation, so every gradient is written by hand.
 
 ## Inside the library
 

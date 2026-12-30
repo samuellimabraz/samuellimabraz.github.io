@@ -42,6 +42,7 @@ const projects = defineCollection({
       cover,
       /** opens the page with an interactive piece in place of the cover */
       lead: z.enum(['signature']).optional(),
+      /** results that matter to a visitor and stay true with time, not settings of the code or counts that grow */
       numbers: z.array(z.object({ value: z.string(), label: z.string() }).strict()).max(3).default([]),
       repo: z.url().optional(),
       files: z.array(z.object({ path: z.string(), about: z.string() }).strict()).default([]),
