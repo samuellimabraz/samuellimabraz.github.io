@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://samuellimabraz.github.io',
+  site: 'https://samuelbraz.com',
   trailingSlash: 'always',
   // 'jsx' would remove the spaces between inline elements
   compressHTML: true,

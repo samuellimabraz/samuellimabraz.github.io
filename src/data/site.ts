@@ -1,7 +1,7 @@
 export const SITE = {
   name: 'Samuel Braz',
   fullName: 'Samuel Lima Braz',
-  url: 'https://samuellimabraz.github.io/',
+  url: 'https://samuelbraz.com/',
   description: 'Projects, competitions and code by Samuel Lima Braz, who works on computer vision and robotics.',
   email: 'samuellimabraz@gmail.com',
   resume: '/Samuel-Lima-Braz-Resume.pdf',

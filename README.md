@@ -1,6 +1,6 @@
 # samuellimabraz.github.io
 
-My personal site, with the projects I built, the drone competitions I took part in and a small neural network playground. It is published at [samuellimabraz.github.io](https://samuellimabraz.github.io/).
+My personal site, with the projects I built, the drone competitions I took part in and a small neural network playground. It is published at [samuelbraz.com](https://samuelbraz.com/).
 
 It is a static site made with [Astro](https://astro.build) and TypeScript. The pages are plain HTML and CSS, and the scripts of the interactive parts are only downloaded when they are close to the screen.
 
@@ -34,7 +34,7 @@ The top of the file has the title, the summary, the numbers and the links, and `
 | `<Drawing name="..." caption="..." />` | An SVG from `src/media/drawings/` |
 | `<Row>` | Puts pictures and clips side by side |
 | `<Side>` | Text on the left, and on the right the picture or clip marked with `slot="media"` |
-| `<Diagram name="..." />` | Boxes and arrows from `src/components/diagrams/`, or a moving drawing with steps from `src/components/figures/` |
+| `<Diagram name="..." />` | Boxes and arrows from `src/components/diagrams/`, or a drawing with steps from `src/components/figures/`, which moves when the visitor presses Play |
 | `<Table caption="...">` | A Markdown table with a title |
 | `<Try name="..." />` | An interactive piece or a chart from `src/components/widgets/` |
 

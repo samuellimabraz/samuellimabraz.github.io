@@ -83,8 +83,11 @@ This project uses three GitHub Actions workflows:
 GitHub Pages for this repository is configured to:
 
 1. Deploy only from the `main` branch
-2. Use GitHub Actions as the deployment method
+2. Use GitHub Actions as the source, in Settings, Pages, Build and deployment. With "Deploy from a branch" GitHub would also publish the files of `main` as they are, before the tests finish
 3. Enforce environment protection rules on the `github-pages` environment
+4. Use the domain `samuelbraz.com`, set in Settings, Pages, Custom domain. No `CNAME` file is needed with this source
+
+The DNS records of the domain are in Cloudflare, all of them as "DNS only": four `A` and four `AAAA` records of GitHub Pages for `samuelbraz.com`, and a `CNAME` from `www` to `samuellimabraz.github.io`. GitHub sends the addresses at `samuellimabraz.github.io` to the domain.
 
 ## Best Practices
 

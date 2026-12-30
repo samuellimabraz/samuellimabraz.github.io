@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "homepage": "https://samuellimabraz.github.io",
+  "homepage": "https://samuelbraz.com",
   "engines": {
     "node": ">=22.23.4"
   },
