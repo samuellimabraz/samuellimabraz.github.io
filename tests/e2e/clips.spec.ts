@@ -30,6 +30,33 @@ test('the opening plays, moves and goes to the next clip', async ({ page }) => {
   await expect(page.locator('#opening button').nth(1)).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('nothing keeps running in the first page after Pause', async ({ page }) => {
+  await page.addInitScript(() => {
+    const ask = window.requestAnimationFrame.bind(window);
+    Object.assign(window, { asked: 0 });
+    window.requestAnimationFrame = (f) => {
+      (window as unknown as { asked: number }).asked++;
+      return ask(f);
+    };
+  });
+  const asked = () => page.evaluate(() => (window as unknown as { asked: number }).asked);
+  await page.goto('/');
+  const bar = page.locator('#opening [aria-pressed="true"] s');
+  await expect(bar).toHaveAttribute('style', /scaleX\(0\.\d/, { timeout: 15_000 });
+  await page.locator('[data-pause]').first().click();
+  await expect.poll(() => playing(page)).toBe(0);
+  await page.waitForTimeout(300);
+  const before = await asked();
+  await page.waitForTimeout(700);
+  expect((await asked()) - before).toBeLessThan(5);
+
+  const stopped = (await bar.getAttribute('style'))!;
+  await page.locator('[data-pause]').first().click();
+  // on a phone the button is further down, and the clip waits while it is off screen
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(bar).not.toHaveAttribute('style', stopped);
+});
+
 test('each clip of the opening is shown whole', async ({ page }) => {
   await page.goto('/');
   const panels = page.locator('#opening button');
@@ -46,8 +73,12 @@ test('each clip of the opening is shown whole', async ({ page }) => {
         return getComputedStyle(image).objectFit === 'contain' ? 0 : 1 - Math.min(ratio, 1 / ratio);
       });
     await expect.poll(cut).toBeLessThan(0.02);
-    const { width, height } = (await panel.boundingBox())!;
-    expect(width * height).toBeGreaterThan(40_000);
+    // the panel takes a moment to open
+    const area = async () => {
+      const { width, height } = (await panel.boundingBox())!;
+      return width * height;
+    };
+    await expect.poll(area).toBeGreaterThan(40_000);
   }
 });
 

@@ -34,13 +34,21 @@ opening.addEventListener('clip-ended', (e) => {
   if (panels[current]!.contains(e.target as Element)) open((current + 1) % panels.length);
 });
 
+/** the bar follows the open clip, and nothing runs while that clip is stopped */
+let frame = 0;
 const progress = () => {
+  frame = 0;
   const video = panels[current]!.querySelector('video');
-  if (video && !video.paused && isOn()) {
-    const length = Math.min(LONGEST, video.duration || LONGEST);
-    if (!calm.matches) panels[current]!.querySelector('s')!.style.transform = `scaleX(${Math.min(1, video.currentTime / length)})`;
-    if (video.currentTime >= length) open((current + 1) % panels.length);
-  }
-  requestAnimationFrame(progress);
+  if (!video || video.paused || !isOn()) return;
+  const length = Math.min(LONGEST, video.duration || LONGEST);
+  if (!calm.matches) panels[current]!.querySelector('s')!.style.transform = `scaleX(${Math.min(1, video.currentTime / length)})`;
+  if (video.currentTime >= length) open((current + 1) % panels.length);
+  follow();
 };
-requestAnimationFrame(progress);
+const follow = () => {
+  frame ||= requestAnimationFrame(progress);
+};
+// this event does not bubble, so it is caught on the way down
+opening.addEventListener('playing', follow, true);
+// the first clip may have started before this file arrived
+follow();
