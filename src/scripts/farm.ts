@@ -9,6 +9,8 @@ const WIDTH = 1280;
 const HEIGHT = 720;
 /** which part of the picture stays when the screen is narrow, from 0 (left) to 1 (right) */
 const FOCUS = 0.62;
+/** a machine that draws fewer pictures than this in a second gets fewer pixels and the smaller files */
+const SLOW = 20;
 
 const root = document.querySelector<HTMLElement>('#farm')!;
 const canvas = root.querySelector('canvas')!;
@@ -24,6 +26,10 @@ video.muted = true;
 video.playsInline = true;
 video.preload = 'auto';
 video.setAttribute('playsinline', '');
+video.setAttribute('aria-hidden', 'true');
+video.tabIndex = -1;
+// WebKit does not move a video that is outside the page, so it stays here as one invisible pixel
+root.prepend(video);
 const still = new Image();
 /** only after it has arrived whole, because Safari refuses to draw a picture that was cut short */
 let stillReady = false;
@@ -35,11 +41,16 @@ let visible = false;
 /** the visitor chose a view, so it repeats in place of going to the next one */
 let chosen = view !== views[0];
 let frame = 0;
+let slow = false;
+/** pictures drawn since a moment, to know how fast this machine is */
+let drawn = 0;
+let since = 0;
+
+const density = () => (slow ? 1 : Math.min(2, devicePixelRatio || 1));
 
 const paint = () => {
-  const density = Math.min(2, devicePixelRatio || 1);
-  const w = Math.round(canvas.clientWidth * density);
-  const h = Math.round(canvas.clientHeight * density);
+  const w = Math.round(canvas.clientWidth * density());
+  const h = Math.round(canvas.clientHeight * density());
   if (!w || !h) return;
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w;
@@ -63,8 +74,23 @@ const paint = () => {
   divider.style.left = `${border * 100}%`;
 };
 
-const loop = () => {
+/** two seconds in a row below the limit, so one short wait does not count. The files change with the next view */
+const watch = (now: number) => {
+  if (slow || video.readyState < 3 || video.seeking) return void (since = 0);
+  if (!since) {
+    since = now;
+    drawn = 0;
+    return;
+  }
+  drawn++;
+  if (now - since < 2000) return;
+  slow = (drawn * 1000) / (now - since) < SLOW;
+  since = 0;
+};
+
+const loop = (now: number) => {
   frame = 0;
+  watch(now);
   paint();
   if (visible && isOn() && !document.hidden) frame = requestAnimationFrame(loop);
 };
@@ -73,8 +99,7 @@ const load = () => {
   if (video.dataset.view === view) return;
   video.dataset.view = view;
   // the smallest file that still looks sharp in this space
-  const density = Math.min(2, devicePixelRatio || 1);
-  const needed = Math.max(canvas.clientWidth, (canvas.clientHeight * WIDTH) / HEIGHT) * density * 0.8;
+  const needed = slow ? 0 : Math.max(canvas.clientWidth, (canvas.clientHeight * WIDTH) / HEIGHT) * density() * 0.8;
   const sizes = [...files[view]!].sort((a, b) => a.w - b.w);
   const { w, av1 } = sizes.find((s) => s.w >= needed) ?? sizes.at(-1)!;
   const clip = document.createElement('source');
@@ -94,6 +119,7 @@ const run = () => {
     if (!frame) frame = requestAnimationFrame(loop);
   } else {
     video.pause();
+    since = 0;
     paint();
   }
 };

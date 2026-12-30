@@ -95,6 +95,39 @@ test('the farm video changes the view from the menu', async ({ page }) => {
   await expect(farm.locator('.divider')).toHaveAttribute('style', /left: 100%/);
 });
 
+test('the farm video moves, and Pause stops it', async ({ page }) => {
+  await page.goto('/');
+  const farm = page.locator('#farm');
+  await farm.scrollIntoViewIfNeeded();
+  const time = () => farm.locator('video').evaluate((v) => (v as HTMLVideoElement).currentTime);
+  await expect.poll(time, { timeout: 20_000 }).toBeGreaterThan(0.5);
+  await farm.locator('[data-pause]').click();
+  await page.waitForTimeout(300);
+  const stopped = await time();
+  await page.waitForTimeout(700);
+  expect(await time()).toBe(stopped);
+  await farm.locator('[data-pause]').click();
+  await expect.poll(time, { timeout: 15_000 }).not.toBe(stopped);
+});
+
+test('the farm takes fewer pixels and smaller files on a slow machine', async ({ page }) => {
+  // a machine that only draws ten pictures in a second
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 100);
+  });
+  const files: string[] = [];
+  page.on('request', (r) => r.url().includes('/farm-') && files.push(r.url()));
+  await page.goto('/');
+  const farm = page.locator('#farm');
+  await farm.scrollIntoViewIfNeeded();
+  await expect.poll(() => files.length, { timeout: 15_000 }).toBeGreaterThan(0);
+  // the first view ends, and the next one comes in the smaller size
+  await expect.poll(() => files.some((f) => !f.includes('farm-depth') && f.includes('-848.')), { timeout: 30_000 }).toBe(true);
+  expect(files.filter((f) => !f.includes('farm-depth') && f.includes('-1280.'))).toEqual([]);
+  const scale = await farm.locator('canvas').evaluate((c) => (c as HTMLCanvasElement).width / c.clientWidth);
+  expect(scale).toBeLessThan(1.05);
+});
+
 test('the horse runs with H and with three taps', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
