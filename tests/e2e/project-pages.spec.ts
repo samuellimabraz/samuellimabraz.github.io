@@ -81,7 +81,8 @@ test('a button pressed before its script arrives still works', async ({ page }) 
     await route.continue();
   });
   const asked = page.waitForRequest(/_astro\/layout\..*\.js/);
-  await page.goto('/projects/chunkr-layout/');
+  // WebKit can wait for the held script before it says that the page has loaded
+  await page.goto('/projects/chunkr-layout/', { waitUntil: 'domcontentloaded' });
   await page.locator('#layout').scrollIntoViewIfNeeded();
   await asked;
   await page.getByRole('button', { name: 'Reading order' }).click();
