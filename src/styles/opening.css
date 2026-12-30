@@ -1,0 +1,164 @@
+#top {
+  padding-block: clamp(30px, 4.4vw, 56px) 0;
+  container-type: inline-size;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 30em);
+  justify-content: space-between;
+  align-items: end;
+  gap: 18px 60px;
+  padding-bottom: clamp(22px, 2.6vw, 34px);
+}
+
+.intro p {
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+/*
+ * The open panel is as wide as its clip asks for, so nothing is cut, and the closed ones share the rest.
+ * 480 pixels is the height of the smallest recording used here, so none of them is enlarged
+ */
+#opening {
+  --tall: min(480px, 58vh, 34.5cqw);
+  display: flex;
+  gap: 10px;
+  height: var(--tall);
+}
+
+#opening button {
+  position: relative;
+  flex: 1 1 0;
+  overflow: hidden;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--deep);
+  color: #fff;
+  text-align: left;
+  transition: flex 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+#opening button[aria-pressed='true'] {
+  flex: 0 0 calc(var(--tall) * var(--ratio));
+}
+
+#opening img,
+#opening video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#opening button:not([aria-pressed='true'], :hover) img {
+  filter: saturate(0.7) brightness(0.82);
+}
+
+#opening b {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 54px 14px 16px;
+  background: linear-gradient(transparent, rgb(9 22 15 / 0.86));
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#opening [aria-pressed='true'] b {
+  padding-inline: 20px;
+  padding-bottom: 20px;
+  font-size: 19px;
+}
+
+/* how much of the clip has passed */
+#opening s {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  height: 4px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.opening-caption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 62px;
+  padding-top: 14px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+.opening-caption a {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration-color: var(--orange);
+}
+
+@media (min-width: 701px) and (max-width: 1000px) {
+  #opening button:not([aria-pressed='true']) b {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .intro p {
+    font-size: 18px;
+  }
+
+  #opening {
+    flex-direction: column;
+    gap: 7px;
+    height: 540px;
+  }
+
+  /* an upright clip would take the whole screen, so it is shown whole and smaller, with a margin at its sides */
+  #opening button[aria-pressed='true'] {
+    flex: 0 0 min(100cqw / var(--ratio), 330px);
+  }
+
+  #opening [aria-pressed='true'] :is(img, video) {
+    object-fit: contain;
+  }
+
+  #opening b {
+    padding: 9px 14px;
+    background: linear-gradient(90deg, rgb(9 22 15 / 0.78), transparent);
+    font-size: 15.5px;
+  }
+
+  #opening button:not([aria-pressed='true']) b {
+    inset: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  #opening [aria-pressed='true'] b {
+    padding: 44px 14px 14px;
+    background: linear-gradient(transparent, rgb(9 22 15 / 0.86));
+    font-size: 17px;
+  }
+
+  .opening-caption {
+    align-items: flex-start;
+  }
+
+  .opening-caption p {
+    font-size: 16px;
+  }
+}

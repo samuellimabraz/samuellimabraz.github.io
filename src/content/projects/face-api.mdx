@@ -1,0 +1,21 @@
+---
+title: "Face API"
+area: apps
+order: 40
+when: "2024 to 2026"
+summary: "A service that recognizes faces. Each organization registers its own people, and a new photo is compared with the faces it has stored."
+cover:
+  photo: face-register
+  caption: "A face registered on the left and recognized on the right."
+repo: "https://github.com/samuellimabraz/face-api"
+builtWith: "FastAPI, DeepFace, MongoDB Vector Search and Redis."
+links:
+  - label: "Code"
+    url: https://github.com/samuellimabraz/face-api
+---
+
+## How it works
+
+Each photo becomes a list of numbers, and the closest face in the database of that organization is the answer.
+
+<Photo name="face-api-flow" caption="How a photo travels through the service." fit />

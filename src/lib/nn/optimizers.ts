@@ -1,82 +1,37 @@
-/**
- * Interface for gradient information
- */
 export interface Gradients {
-    /**
-     * Gradients with respect to weights
-     */
     dWeights: number[][];
-
-    /**
-     * Gradients with respect to bias
-     */
     dBias: number[];
 }
 
-/**
- * Common configuration for optimizers
- */
 export interface OptimizerConfig {
-    /**
-     * Learning rate controls the step size in parameter updates
-     */
+    /** Learning rate controls the step size in parameter updates */
     learningRate: number;
 
-    /**
-     * Small constant for numerical stability
-     */
+    /** Small constant for numerical stability */
     epsilon?: number;
 
-    /**
-     * L2 regularization factor
-     */
+    /** L2 regularization factor */
     weightDecay?: number;
 
-    /**
-     * Initial value for accumulators (for Adagrad)
-     */
+    /** Initial value for accumulators (for Adagrad) */
     initialAccumulatorValue?: number;
 }
 
-/**
- * Interface for optimization algorithms
- */
 export interface Optimizer {
-    /**
-     * Update parameters using computed gradients
-     * @param weights Current weights
-     * @param bias Current bias values
-     * @param gradients Computed gradients
-     * @returns Object containing new weights and bias values
-     */
     update(weights: number[][], bias: number[], gradients: Gradients): {
         newWeights: number[][],
         newBias: number[]
     };
-
-    /**
-     * Get the optimizer configuration
-     * @returns Configuration object
-     */
     getConfig(): OptimizerConfig;
 }
 
-/**
- * Stochastic Gradient Descent (SGD) optimizer
- * Standard optimization algorithm that updates parameters
- * in the direction of the negative gradient
- */
+/** Stochastic Gradient Descent (SGD) optimizer. Standard optimization algorithm that updates parameters in the direction of the negative gradient */
 export class SGDOptimizer implements Optimizer {
     private learningRate: number;
     private momentum: number;
     private vWeights: number[][][] = [];
     private vBias: number[][] = [];
 
-    /**
-     * Create a new SGD optimizer
-     * @param learningRate Learning rate (default: 0.01)
-     * @param momentum Momentum factor to accelerate learning (default: 0)
-     */
     constructor(learningRate: number = 0.01, momentum: number = 0) {
         this.learningRate = learningRate;
         this.momentum = momentum;
@@ -126,9 +81,8 @@ export class SGDOptimizer implements Optimizer {
 }
 
 /**
- * RMSProp Optimizer
- * Maintains a moving average of squared gradients to normalize the gradient
- * Helps with non-stationary objectives and noisy gradients
+ * RMSProp Optimizer. Maintains a moving average of squared gradients to normalize the gradient. Helps with
+ * non-stationary objectives and noisy gradients
  */
 export class RMSPropOptimizer implements Optimizer {
     private learningRate: number;
@@ -136,12 +90,6 @@ export class RMSPropOptimizer implements Optimizer {
     private epsilon: number;
     private cache: { weights: number[][], bias: number[] }[] = [];
 
-    /**
-     * Create a new RMSProp optimizer
-     * @param learningRate Learning rate (default: 0.001)
-     * @param decay Decay rate for moving average (default: 0.9)
-     * @param epsilon Small constant for numerical stability (default: 1e-8)
-     */
     constructor(learningRate: number = 0.001, decay: number = 0.9, epsilon: number = 1e-8) {
         this.learningRate = learningRate;
         this.decay = decay;
@@ -186,9 +134,8 @@ export class RMSPropOptimizer implements Optimizer {
 }
 
 /**
- * Adam Optimizer (Adaptive Moment Estimation)
- * Combines ideas from RMSProp and momentum optimization
- * Maintains both first and second moments of gradients 
+ * Adam Optimizer (Adaptive Moment Estimation). Combines ideas from RMSProp and momentum optimization. Maintains
+ * both first and second moments of gradients
  */
 export class AdamOptimizer implements Optimizer {
     private learningRate: number;
@@ -199,13 +146,6 @@ export class AdamOptimizer implements Optimizer {
     private m: { weights: number[][], bias: number[] }[] = [];
     private v: { weights: number[][], bias: number[] }[] = [];
 
-    /**
-     * Create a new Adam optimizer
-     * @param learningRate Learning rate (default: 0.001)
-     * @param beta1 Exponential decay rate for first moment (default: 0.9)
-     * @param beta2 Exponential decay rate for second moment (default: 0.999)
-     * @param epsilon Small constant for numerical stability (default: 1e-8)
-     */
     constructor(learningRate: number = 0.001, beta1: number = 0.9, beta2: number = 0.999, epsilon: number = 1e-8) {
         this.learningRate = learningRate;
         this.beta1 = beta1;
@@ -270,9 +210,8 @@ export class AdamOptimizer implements Optimizer {
 }
 
 /**
- * Adagrad Optimizer
- * Adapts learning rates based on historical gradient information
- * Good for sparse data but can suffer from aggressive learning rate decay
+ * Adagrad Optimizer. Adapts learning rates based on historical gradient information. Good for sparse data but can
+ * suffer from aggressive learning rate decay
  */
 export class AdagradOptimizer implements Optimizer {
     private learningRate: number;
@@ -349,39 +288,25 @@ export class AdagradOptimizer implements Optimizer {
     }
 }
 
-/**
- * VSGD (Variational Stochastic Gradient Descent) 
- */
+/** VSGD (Variational Stochastic Gradient Descent) */
 export interface VSGDConfig extends OptimizerConfig {
-    /**
-     * Prior variance ratio between ghat and g
-     */
+    /** Prior variance ratio between ghat and g */
     ghattg: number;
 
-    /**
-     * Prior strength
-     */
+    /** Prior strength */
     ps: number;
 
-    /**
-     * Remember rate for gamma parameters of g
-     */
+    /** Remember rate for gamma parameters of g */
     tau1: number;
 
-    /**
-     * Remember rate for gamma parameter of ghat
-     */
+    /** Remember rate for gamma parameter of ghat */
     tau2: number;
 
-    /**
-     * Small constant for numerical stability
-     */
+    /** Small constant for numerical stability */
     epsilon: number;
 }
 
-/**
- * VSGD (Variational Stochastic Gradient Descent) Optimizer
- */
+/** VSGD (Variational Stochastic Gradient Descent) Optimizer */
 export class VSGDOptimizer implements Optimizer {
     private learningRate: number;
     private weightDecay: number;
@@ -490,12 +415,10 @@ export class VSGDOptimizer implements Optimizer {
 
                 mug[i][j] = (grads[i][j] * sg + mug1 * shg) / (sg + shg);
                 /**
-                 * This is the heart of VSGD: a weighted average
-                 * grads[i][j]: The observed gradient we just got
-                 * mug1: Our previous estimate of the true gradient
-                 * The weights are inversely proportional to the variances:
-                 * If the observed gradient looks more reliable (small sg), we give it more weight
-                 * If our previous estimate looks more reliable (small shg), we give it more weight
+                 * This is the heart of VSGD: a weighted average grads[i][j]: The observed gradient we just got mug1: Our previous
+                 * estimate of the true gradient. The weights are inversely proportional to the variances: If the observed
+                 * gradient looks more reliable (small sg), we give it more weight. If our previous estimate looks more reliable
+                 * (small shg), we give it more weight
                  */
 
                 // Calculate posterior variance
@@ -514,9 +437,8 @@ export class VSGDOptimizer implements Optimizer {
                 bg[i][j] = bg[i][j] * (1.0 - rho1) + bg2 * rho1;
                 bhg[i][j] = bhg[i][j] * (1.0 - rho2) + bhg2 * rho2;
                 /**
-                 * The decay rates (rho1 and rho2) decrease over time
-                 * This means that the algorithm gives less weight to new evidence as it progresses
-                 * tau1 and tau2 control how quickly the rates decrease
+                 * The decay rates (rho1 and rho2) decrease over time. This means that the algorithm gives less weight to new
+                 * evidence as it progresses tau1 and tau2 control how quickly the rates decrease
                  */
 
                 return paramDecayed - this.learningRate * mug[i][j] / (Math.sqrt(mugSq) + this.epsilon);
@@ -580,12 +502,6 @@ export class VSGDOptimizer implements Optimizer {
     }
 }
 
-/**
- * Factory function to get an optimizer by name
- * @param name Name of the optimizer
- * @param config Configuration for the optimizer
- * @returns The configured optimizer instance
- */
 export function getOptimizer(name: string, config: Partial<OptimizerConfig> = {}): Optimizer {
     const learningRate = config.learningRate || 0.01;
 
@@ -605,7 +521,7 @@ export function getOptimizer(name: string, config: Partial<OptimizerConfig> = {}
                 config.weightDecay || 0,
                 config.initialAccumulatorValue || 0
             );
-        case 'vsgd':
+        case 'vsgd': {
             const vsgdConfig = config as Partial<VSGDConfig>;
             return new VSGDOptimizer(
                 learningRate,
@@ -616,6 +532,7 @@ export function getOptimizer(name: string, config: Partial<OptimizerConfig> = {}
                 vsgdConfig.weightDecay || 0,
                 vsgdConfig.epsilon || 1e-8
             );
+        }
         default:
             return new SGDOptimizer(learningRate);
     }

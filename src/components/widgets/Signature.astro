@@ -1,0 +1,40 @@
+---
+import { photo } from '~/lib/media';
+import Pic from '~/components/media/Pic.astro';
+import { SIGNATURES, SIGNATURE_PAGE as PAGE } from './data';
+---
+
+<div class="panel signature" id="signature">
+  <div class="page">
+    <Pic image={photo('signature-seven')} alt="A sheet with seven handwritten signatures" sizes="(max-width: 700px) 100vw, 800px" first quality={82} />
+    {SIGNATURES.map(([left, top, right, bottom, certainty]) => (
+      <div class="mark" data-certainty={certainty} style={`left:${(left / PAGE.w) * 100}%;top:${(top / PAGE.h) * 100}%;width:${((right - left) / PAGE.w) * 100}%;height:${((bottom - top) / PAGE.h) * 100}%`}>
+        <i>{Math.round(certainty * 100)}%</i>
+      </div>
+    ))}
+  </div>
+  <div>
+    <p class="large" aria-live="polite">{SIGNATURES.length} signatures</p>
+    <p class="says">All seven are found.</p>
+    <div class="needs-js">
+      <label for="certainty">Minimum certainty <output for="certainty">25%</output></label>
+      <input id="certainty" type="range" min="25" max="85" value="25" />
+    </div>
+    <p class="source">These boxes are the answer of the public model for this page.</p>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#signature')!;
+  const input = root.querySelector('input')!;
+  const marks = [...root.querySelectorAll<HTMLElement>('.mark')];
+  input.addEventListener('input', () => {
+    const level = Number(input.value) / 100;
+    marks.forEach((m) => m.classList.toggle('is-out', Number(m.dataset.certainty) < level));
+    const found = marks.filter((m) => !m.classList.contains('is-out')).length;
+    const missed = marks.length - found;
+    root.querySelector('output')!.textContent = `${input.value}%`;
+    root.querySelector('.large')!.textContent = `${found} ${found === 1 ? 'signature' : 'signatures'}`;
+    root.querySelector('.says')!.textContent = !missed ? 'All seven are found.' : found ? `${missed} ${missed === 1 ? 'is' : 'are'} left out at this level.` : 'No box is this certain.';
+  });
+</script>

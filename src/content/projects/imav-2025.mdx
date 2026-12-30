@@ -1,0 +1,87 @@
+---
+title: "IMAV 2025"
+summary: "An indoor search and rescue competition in Puebla, Mexico. The drone enters through a tunnel of gates and lands on a moving platform in smoke, and our team finished third."
+cover:
+  clip: imav25-platform
+  caption: "The drone coming down on the moving platform, filmed from behind the safety net."
+numbers:
+  - value: "3rd"
+    label: "indoors"
+  - value: "Award"
+    label: "in the Noise-Free Challenge"
+repo: "https://github.com/Black-Bee-Drones/imav-2025"
+files:
+  - path: indoor/indoor/missions/gate/states.py
+    about: "Searching and aligning with the gate"
+  - path: indoor/indoor/core/states.py
+    about: "Crossing the room between the two missions"
+  - path: indoor/indoor/missions/platform/states.py
+    about: "Following and landing on the platform"
+builtWith: "Nectar SDK, YOLO, Isaac ROS and Jetson Orin Nano."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/imav-2025
+  - label: "Models"
+    url: https://huggingface.co/collections/blackbeedrones/imav-2025-690685f64aef1197bb95b4bb
+  - label: "Event"
+    url: https://femexrobotica.org/imav2025/
+competition:
+  marker: 4
+  date: "2025-11-01"
+  place: "Puebla, Mexico"
+  result: "3rd"
+  resultNote: "indoors"
+  award: "Special Award in the Noise-Free Challenge"
+  photo: imav25-trophies
+  position: "50% 70%"
+  mine: "I wrote the missions that take the drone through a tunnel of gates and onto a moving platform, and trained the detectors for both."
+  registrations:
+    - title: "Support for rescue missions in fires"
+      number: BR512026002288-6
+---
+
+## What I did
+
+I wrote both missions, the obstacle avoidance between them, and trained the two detectors that guide the drone. Teammates worked on the first version of the gate mission and on the integration, and the drone used the visual SLAM we had brought to it that year.
+
+## Crossing the tunnel
+
+The front camera looks for the gate, the drone aligns with its center, and then it crosses the five gates in one forward movement. If it loses the gate for too long, it searches again.
+
+<Row>
+  <Clip id="imav25-gate-live" caption="The gate detector in one of our tests on campus." />
+  <Clip id="imav25-gate-entry" caption="Entering the arena through the gates." />
+</Row>
+
+## Around the poles
+
+<Side>
+
+The room had poles 30 cm wide and 2.7 m tall between the tunnel and the platform. The drone climbs to 2 m, turns right and crosses the room with the depth camera looking ahead.
+
+The code keeps only what is closer than 1.5 m, groups those points into objects with DBSCAN, and stops the drone when one of them is less than 1.3 m away. If everything is on one side of the image, the drone goes around by the other side. It moves from 50 cm to 1.3 m to that side, more when the obstacle is closer to the middle of the image. Then it flies 2.5 m forward and returns to its line.
+
+<Clip slot="media" id="imav25-poles" caption="The drone passing the orange poles of the arena, filmed from behind the safety net." />
+
+</Side>
+
+## Landing on the platform
+
+The camera underneath looks for the letter H. The drone centers on it, goes down slowly while it keeps correcting, and lands from less than a meter. A smoke machine could be turned on beside the platform for extra points. The drawing shows the whole flight, from the tunnel to the landing.
+
+<Diagram name="indoor25" />
+
+<Row>
+  <Clip id="imav25-smoke" caption="The platform through smoke, found by the same detector." />
+  <Clip id="imav25-h-live" caption="The platform detector on the ground, with a teammate and a sandal in the way." />
+</Row>
+
+## Result
+
+<Side>
+
+Third place indoors and a Special Award in the Noise-Free Challenge.
+
+<Photo slot="media" name="imav25-drone" caption="The drone and the two trophies." />
+
+</Side>

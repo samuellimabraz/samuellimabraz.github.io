@@ -1,0 +1,60 @@
+---
+title: "Signature detection"
+area: models
+order: 10
+featured: "More than 57 million downloads on Hugging Face."
+when: "Dec 2024 to Mar 2025"
+role: "Main author, at Tech4Humans"
+summary: "A model that finds handwritten signatures on scanned documents. The model, the data, the code and the report are public."
+cover:
+  photo: signature-page
+  caption: "Each box is one signature and how sure the model is."
+lead: signature
+numbers:
+  - value: "94.5%"
+    label: "mAP@50 of the published model"
+  - value: "172 ms"
+    label: "per page on a processor, without a graphics card"
+  - value: "57M+"
+    label: "downloads counted by Hugging Face"
+repo: "https://github.com/tech4ai/t4ai-signature-detect-server"
+files:
+  - path: signature-detection/inference/inference_onnx.py
+    about: "Running the model without a framework"
+  - path: signature-detection/models/postprocess/1/model.py
+    about: "The last step inside the server"
+  - path: Dockerfile
+    about: "The complete server"
+builtWith: "PyTorch, YOLO, Optuna, ONNX Runtime, OpenVINO and NVIDIA Triton."
+links:
+  - label: "Try it"
+    url: https://huggingface.co/spaces/tech4humans/signature-detection
+  - label: "Article"
+    url: https://huggingface.co/blog/samuellimabraz/signature-detection-model
+  - label: "Model and data"
+    url: https://huggingface.co/collections/tech4humans/signature-detection-678b087d8b0ce22ae8c3f60e
+  - label: "Code"
+    url: https://github.com/tech4ai/t4ai-signature-detect-server
+---
+
+## The data
+
+<Side>
+
+I built a dataset of 2,819 pages from public sources, with every signature marked, and separated them for training, validation and test.
+
+<Photo slot="media" name="signature-training" caption="Pages from the training set with signatures and logos marked." fit />
+
+</Side>
+
+## Choosing the model
+
+I compared 26 variants of YOLO, DETR, RT-DETR and YOLOS and kept YOLOv8s, which gave the best balance between speed and accuracy. A search over the training settings with Optuna then raised the recall from 76.2% to 91.2%.
+
+<Photo name="signature-speed" caption="Each dot is one model, with its time per page on a processor and its accuracy." fit />
+
+## Serving it
+
+The model runs in ONNX or OpenVINO behind NVIDIA Triton. The client sends the raw image, and the server does the rest in three steps.
+
+<Diagram name="triton" />

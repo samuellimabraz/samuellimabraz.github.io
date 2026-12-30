@@ -1,0 +1,22 @@
+---
+import { ABOUT, ABOUT_PHOTOS } from '~/data/profile';
+import { photo } from '~/lib/media';
+import Pic from '~/components/media/Pic.astro';
+import '~/styles/about.css';
+
+const height = Math.max(...ABOUT_PHOTOS.map((p) => p.top + p.width / p.ratio));
+---
+
+<section id="about" class="wrap">
+  <h2>About</h2>
+  <div class="about">
+    <div class="about-text">{ABOUT.map((t) => <p>{t}</p>)}</div>
+    <div class="about-photos" style={`aspect-ratio:${(100 / height).toFixed(4)}`}>
+      {ABOUT_PHOTOS.map((p) => (
+        <figure style={`left:${p.left}%;top:${((p.top / height) * 100).toFixed(2)}%;width:${p.width}%;aspect-ratio:${p.ratio}`}>
+          <Pic image={photo(p.photo)} alt={p.alt} sizes={`(max-width: 1000px) ${p.width}vw, ${Math.round(p.width * 6)}px`} max={1200} position={p.position} />
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

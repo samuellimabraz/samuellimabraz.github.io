@@ -1,0 +1,39 @@
+---
+/** a picture in AVIF, in the sizes that make sense for it, and one WebP for browsers that do not read AVIF */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { widthsFor } from '~/lib/media';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  /** how wide the picture is on the page, as in the sizes attribute of HTML */
+  sizes: string;
+  max?: number;
+  /** the picture is on screen when the page opens */
+  first?: boolean;
+  position?: string;
+  quality?: number;
+}
+const { image, alt, sizes, max, first = false, position, quality = 78 } = Astro.props;
+const widths = widthsFor(image, max);
+const top = widths[widths.length - 1] ?? image.width;
+const [avif, webp] = await Promise.all([
+  getImage({ src: image, widths, width: top, format: 'avif', quality }),
+  getImage({ src: image, width: Math.min(top, 960), format: 'webp', quality }),
+]);
+---
+
+<picture>
+  <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+  <img
+    src={webp.src}
+    alt={alt}
+    width={image.width}
+    height={image.height}
+    loading={first ? 'eager' : 'lazy'}
+    fetchpriority={first ? 'high' : 'auto'}
+    decoding={first ? 'sync' : 'async'}
+    style={position && `object-position:${position}`}
+  />
+</picture>

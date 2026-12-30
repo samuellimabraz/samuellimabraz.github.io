@@ -1,0 +1,32 @@
+---
+/** a list of places with their logo and the roles in each one */
+import type { Place } from '~/data/profile';
+import { photo } from '~/lib/media';
+import Pic from './media/Pic.astro';
+
+interface Props {
+  list: Place[];
+  /** the level of the titles, one below the heading of the part */
+  level: 3 | 4;
+}
+const { list, level } = Astro.props;
+const Title = `h${level}` as const;
+---
+
+<ol class="places">
+  {list.map((p) => (
+    <li>
+      <Pic image={photo(p.logo)} alt="" sizes="60px" max={200} quality={90} />
+      <div>
+        {p.roles.map((r, i) => (
+          <div class="role">
+            <Title class="title">{r.title}</Title>
+            <p class="when">{r.when}</p>
+            {i === 0 && <p class="place">{p.place}</p>}
+            <p>{r.text}</p>
+          </div>
+        ))}
+      </div>
+    </li>
+  ))}
+</ol>

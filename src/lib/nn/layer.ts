@@ -1,11 +1,8 @@
-import { ActivationFn } from './activation';
-import { WeightInitializer, getInitializer, getInitializerForActivation } from './initializers';
-import { Gradients } from './optimizers';
+import type { ActivationFn } from './activation';
+import { type WeightInitializer, getInitializer, getInitializerForActivation } from './initializers';
+import type { Gradients } from './optimizers';
 
-/**
- * Represents a fully connected layer in a neural network
- * Performs the core transformation: output = activation(weights * input + bias)
- */
+/** Represents a fully connected layer in a neural network. Performs the core transformation: output = activation(weights * input + bias) */
 export class Layer {
     private inputDim: number;
     private outputDim: number;
@@ -16,21 +13,15 @@ export class Layer {
     public weights: number[][];
     public bias: number[];
 
+    /** Neurons that are turned off. They answer 0 and do not learn */
+    private disabled = new Set<number>();
+
     // Cache for backpropagation
     private cache: {
         input?: number[];
         z?: number[];
-        output?: number[];
     };
 
-    /**
-     * Creates a fully connected neural network layer
-     * @param inputDim Number of input features
-     * @param outputDim Number of output features (neurons)
-     * @param activation Activation function to use
-     * @param useBias Whether to use bias terms (default: true)
-     * @param initializer Weight initializer strategy or name
-     */
     constructor(
         inputDim: number,
         outputDim: number,
@@ -51,72 +42,54 @@ export class Layer {
                 this.initializer = initializer;
             }
         } else {
-            this.initializer = getInitializerForActivation(
-                activation.constructor.name.toLowerCase()
-            );
+            this.initializer = getInitializerForActivation(activation.name);
         }
 
         this.weights = this.initializer.initialize(inputDim, outputDim);
         this.bias = Array(outputDim).fill(0);
     }
 
-    /**
-     * Forward pass through the layer
-     * Computes output = activation(weights * input + bias)
-     * @param input Input vector
-     * @returns Output after applying weights, bias and activation
-     */
+    /** Forward pass through the layer. Computes output = activation(weights * input + bias) */
     forward(input: number[]): number[] {
-        // Store input for backpropagation
-        this.cache.input = [...input];
-
         // (z = Wx + b)
         const z: number[] = Array(this.outputDim).fill(0);
 
         for (let i = 0; i < this.outputDim; i++) {
+            const row = this.weights[i];
+            let sum = this.useBias ? this.bias[i] : 0;
             for (let j = 0; j < this.inputDim; j++) {
-                z[i] += this.weights[i][j] * input[j];
+                sum += row[j] * input[j];
             }
-
-            if (this.useBias) {
-                z[i] += this.bias[i];
-            }
+            z[i] = sum;
         }
 
-        // Store z values for backpropagation
-        this.cache.z = [...z];
+        // Store input and z values for backpropagation
+        this.cache.input = input;
+        this.cache.z = z;
 
         const output = this.activation.activate(z);
-
-        // Store output for backpropagation
-        this.cache.output = [...output];
+        for (const i of this.disabled) output[i] = 0;
 
         return output;
     }
 
-    /**
-     * Backward pass through the layer
-     * Computes gradients for backpropagation
-     * @param dOutput Gradient of the loss with respect to the layer's output
-     * @returns Object containing input gradients and weight/bias gradients
-     */
+    /** Backward pass through the layer. Computes gradients for backpropagation */
     backward(dOutput: number[]): { dInput: number[], gradients: Gradients } {
-        const input = this.cache.input!;
-        const z = this.cache.z!;
-        const m = 1; // Batch size
+        const { input, z } = this.cache;
+        if (!input || !z) throw new Error('Call forward before backward');
 
-        const dZ = dOutput.map((dOut, i) => dOut * this.activation.derivative(z)[i]);
+        const derivative = this.activation.derivative(z);
+        const dZ = dOutput.map((dOut, i) => this.disabled.has(i) ? 0 : dOut * derivative[i]);
 
-        // Calculate gradients
         const dWeights: number[][] = Array(this.outputDim).fill(0).map(() => Array(this.inputDim).fill(0));
 
         for (let i = 0; i < this.outputDim; i++) {
             for (let j = 0; j < this.inputDim; j++) {
-                dWeights[i][j] = dZ[i] * input[j] / m;
+                dWeights[i][j] = dZ[i] * input[j];
             }
         }
 
-        const dBias = this.useBias ? dZ.map(val => val / m) : Array(this.outputDim).fill(0);
+        const dBias = this.useBias ? [...dZ] : Array(this.outputDim).fill(0);
 
         // Calculate dInput (for previous layer)
         const dInput: number[] = Array(this.inputDim).fill(0);
@@ -136,10 +109,17 @@ export class Layer {
         };
     }
 
-    /**
-     * Get a copy of the layer's parameters
-     * @returns Deep copy of weights and bias
-     */
+    /** Turn a neuron off, or on again. It keeps its weights */
+    setNeuronEnabled(index: number, enabled: boolean): void {
+        if (enabled) this.disabled.delete(index);
+        else this.disabled.add(index);
+    }
+
+    /** Whether a neuron takes part in the answer */
+    isNeuronEnabled(index: number): boolean {
+        return !this.disabled.has(index);
+    }
+
     getParameters(): { weights: number[][], bias: number[] } {
         return {
             weights: this.weights.map(row => [...row]),
@@ -147,19 +127,12 @@ export class Layer {
         };
     }
 
-    /**
-     * Set the layer's parameters
-     * @param parameters Object containing weights and bias arrays
-     */
     setParameters(parameters: { weights: number[][], bias: number[] }): void {
         this.weights = parameters.weights.map(row => [...row]);
         this.bias = [...parameters.bias];
     }
 
-    /**
-     * Reinitialize weights with a specified or current initializer
-     * @param initializer Optional new weight initializer to use
-     */
+    /** Reinitialize weights with a specified or current initializer */
     reinitializeWeights(initializer?: WeightInitializer | string): void {
         if (initializer) {
             if (typeof initializer === 'string') {

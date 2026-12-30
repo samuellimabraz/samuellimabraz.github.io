@@ -1,0 +1,69 @@
+---
+title: "SAE EletroQuad 2026"
+summary: "A national competition for autonomous drones, flown outdoors with GPS. Our team finished second of 22, and I wrote the mission that hangs a hook on a hose."
+cover:
+  clip: comp-hook
+  caption: "What the drone sees in a test, with two people holding the hose. The model outlines the hose in blue and the sphere in pink, and the text on the left is the live state of the mission."
+numbers:
+  - value: "2nd"
+    label: "of 22 teams"
+  - value: "0.98"
+    label: "mask mAP50 of the hook model"
+repo: "https://github.com/Black-Bee-Drones/SAE-2026"
+files:
+  - path: hook/hook/core/perception.py
+    about: "From masks to a hose position"
+  - path: hook/hook/core/states.py
+    about: "The mission as a state machine"
+builtWith: "Nectar SDK, YOLO segmentation, YASMIN, TF-Luna lidar and Jetson Orin Nano."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/SAE-2026
+  - label: "Models"
+    url: https://huggingface.co/collections/blackbeedrones/sae-2026-69f9f2f3da8cfb919ee8897d
+  - label: "Official result"
+    url: https://arquivos.saebrasil.org.br/2026/EletroQuad/EletroQuad2026ResultadoOficial.pdf
+competition:
+  marker: 5
+  date: "2026-05-01"
+  place: "São José dos Campos, Brazil"
+  result: "2nd"
+  resultNote: "of 22 teams"
+  photo: sae26-team
+  position: "50% 60%"
+  credit: "Gerson Akira Fujiki"
+  mine: "I wrote the complete hook mission, from the dataset and the segmentation model to the release of the hook."
+---
+
+## The mission
+
+<Side>
+
+Two red hoses hang over the arena like power lines, and an orange sphere marks the one that should receive the hook. The drone has to find it, leave the hook hanging there and go back to its base.
+
+<Photo slot="media" name="hook-reaches-hose" caption="The yellow hook reaching the hose in one of our tests." />
+
+</Side>
+
+## What I did
+
+I wrote the whole mission and trained the model that finds the hose and the sphere. In 2025 we had used color filters, and changes in sunlight broke them, so this time a segmentation model outlines both. I also built the arena in the simulator and wrote the guide the team used to run it.
+
+<Row>
+  <Photo name="sae26-sim-approach" caption="Approaching the sphere in the simulator." />
+  <Photo name="sae26-sim-lower" caption="Going down over the hose in the simulator." />
+</Row>
+
+## How it controls the drone
+
+The drone turns until the hose is across its front, keeps the hook 80 cm from the sphere and goes down with a lidar to the height where it releases.
+
+The part I like most is the geometry. The controller puts the hook over the hose, and not the camera. The hook sits 9 cm to the side, so its place in the image changes as the drone gets lower, and the code keeps recalculating it. In the last meter the sphere leaves the image, and only the hose guides the drone.
+
+<Diagram name="hook" />
+
+## In the competition
+
+The hook worked many times in our tests. In the official flight, problems with GPS and with the mechanics kept the drone from flying the mission as it did before. The team finished second with the report, the presentation and the gauge mission.
+
+<Photo name="sae26-hook" caption="Our drone over the lines during the event." />

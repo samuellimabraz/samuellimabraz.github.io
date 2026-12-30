@@ -1,0 +1,71 @@
+---
+title: "CafeDL"
+area: models
+order: 40
+featured: "Every gradient written by hand."
+when: "2023 to 2024"
+role: "Started for two university courses"
+summary: "A small deep learning library I wrote from scratch in Java. I used it to train a network that guesses what you are drawing, inside a game."
+cover:
+  clip: cafedl-game
+  caption: "The network thinks I am drawing a triangle until the tree gets its leaves. This runs on my own library."
+repo: "https://github.com/samuellimabraz/cafedl"
+files:
+  - path: src/main/java/br/cafedl/neuralnetwork/core/layers/Dense.java
+    about: "The simplest place to see a backward pass"
+  - path: src/main/java/br/cafedl/neuralnetwork/core/layers/Conv2D.java
+    about: "Both versions of the convolution"
+  - path: src/main/java/br/cafedl/neuralnetwork/core/optimizers/Adam.java
+    about: "Adam, line by line"
+  - path: src/main/java/br/cafedl/neuralnetwork/examples/classification/image/qdraw/QuickDrawNN.java
+    about: "Training the sketch classifier"
+builtWith: "Java, ND4J, JavaFX and MongoDB."
+links:
+  - label: "Code"
+    url: https://github.com/samuellimabraz/cafedl
+---
+
+## Why
+
+I had used deep learning libraries and wanted to know what happens inside them. ND4J does only the array math, and I wrote the layers, the losses, the optimizers and the training loop. There is no automatic differentiation, so every gradient is written by hand.
+
+## Inside the library
+
+The library is split into small packages with one job each. A network is a list of layers, and training sends the data forward through them and the gradient back.
+
+<Try name="classes" />
+
+## A fast convolution
+
+The convolution exists twice in the code. The first version is the textbook one, with four loops. The second puts all the windows of the image in one table and does a single matrix multiplication, which is much faster.
+
+<Diagram name="convolution" />
+
+## Activation functions
+
+A layer needs the function to go forward and its derivative to come back, and both are written by hand.
+
+<Photo name="cafedl-activations" caption="Four activation functions in blue and their derivatives in red, plotted by the library." fit />
+
+## Learning a shape
+
+Before images, I tested it with functions that are easy to see. The data is in blue and what the network learned is in red.
+
+<Row>
+  <Photo name="cafedl-saddle" caption="A saddle surface." fit />
+  <Photo name="cafedl-sine" caption="A sine wave." fit />
+</Row>
+
+## Reading digits
+
+A small run on MNIST reached 89.6% on 480 images. The table shows where it gets confused, for example between 3 and 5.
+
+<Photo name="cafedl-mnist" caption="A 2 and a 9 read correctly, and a 5 that the network took for a 6." fit />
+
+<Try name="confusion" />
+
+## The drawing game
+
+The game sends each sketch to a network trained with the library and shows its guesses while you draw.
+
+<Photo name="cafedl-sketches" caption="Six sketches with the right answer, the guess of the network and how sure it was." fit />

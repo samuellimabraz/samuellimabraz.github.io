@@ -1,0 +1,152 @@
+#bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+#bar .wrap {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: var(--header);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-right: auto;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 72px;
+  height: 36px;
+  overflow: visible;
+}
+
+#bar nav {
+  display: flex;
+  gap: 2px;
+}
+
+#bar nav a {
+  position: relative;
+  flex: none;
+  padding: 12px 13px;
+  font-size: 16px;
+  font-weight: 520;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--soft);
+}
+
+#bar nav a::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 6px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+
+#bar nav a:hover,
+#bar nav a[aria-current] {
+  color: var(--ink);
+}
+
+#bar nav a[aria-current]::after {
+  transform: none;
+}
+
+.resume {
+  padding: 8px 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.resume:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (max-width: 1180px) {
+  #bar .wrap {
+    gap: 14px;
+  }
+
+  #bar nav a {
+    padding-inline: 9px;
+    font-size: 15.5px;
+  }
+
+  #bar nav a::after {
+    left: 9px;
+    right: 9px;
+  }
+}
+
+/* the menu becomes a second line that slides sideways */
+@media (max-width: 1000px) {
+  #bar .wrap {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 14px;
+  }
+
+  .brand {
+    min-height: 52px;
+  }
+
+  #bar nav {
+    order: 3;
+    width: calc(100% + 40px);
+    margin-inline: -20px;
+    padding-inline: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  #bar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  #bar nav a {
+    padding: 10px 10px 14px;
+    font-size: 16px;
+  }
+
+  #bar nav a::after {
+    left: 10px;
+    right: 10px;
+    bottom: 5px;
+  }
+
+  .resume {
+    padding: 7px 16px;
+  }
+
+  /* a project page shows its own parts there */
+  .project-page {
+    --header: 58px;
+  }
+
+  .project-page #bar nav {
+    display: none;
+  }
+}

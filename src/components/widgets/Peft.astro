@@ -1,0 +1,16 @@
+---
+import Bars from './Bars.astro';
+import { PEFT_METHODS, PEFT_SCORES } from './data';
+---
+
+<div class="panel">
+  <div class="scores">
+    {PEFT_SCORES.map(([score, values]) => (
+      <div>
+        <h3>{score}</h3>
+        <Bars rows={PEFT_METHODS.map((m, i): [string, number] => [m, values[i]!])} max={0.45} digits={3} highlight="IA3" label={score} />
+      </div>
+    ))}
+  </div>
+  <p class="source">Higher is better. The four models were tested on the same dialogues.</p>
+</div>

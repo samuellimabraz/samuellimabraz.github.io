@@ -1,0 +1,53 @@
+---
+title: "CBR 2025, Flying Robots League"
+summary: "The drone league of the Brazilian robotics competition, in Vitória. Everything is indoors and without GPS, from mapping the arena to following commands given with the body."
+cover:
+  clip: comp-cbr
+  caption: "A run in the arena in Vitória, one and a half times faster than in real life."
+repo: "https://github.com/Black-Bee-Drones/cbr-2025"
+files:
+  - path: mapping/mapping/states/navigation_states.py
+    about: "From a detection to a place on the floor"
+  - path: interaction/interaction/sm_interaction.py
+    about: "Answering gestures"
+builtWith: "Nectar SDK, YOLO pose, Isaac ROS and YASMIN."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/cbr-2025
+  - label: "Model"
+    url: https://huggingface.co/blackbeedrones/cbr-25-base
+  - label: "Event"
+    url: https://cbr.robocup.org.br/
+competition:
+  marker: 3
+  date: "2025-10-01"
+  place: "Vitória, Brazil"
+  photo: cbr25-team
+  position: "60% 40%"
+  mine: "I wrote the mapping of the arena, rebuilt the gesture control around a pose model and worked on the delivery of packages, all indoors and without GPS."
+  registrations:
+    - title: "Mapping of the bases"
+      number: BR512026002280-0
+    - title: "Delivery of packages"
+      number: BR512026002282-7
+---
+
+## What I did
+
+I wrote the mapping phase and rebuilt the gesture control around a pose model in the days before the event. I also worked with the team on the packages.
+
+## Mapping the arena
+
+The drone sweeps the arena in lanes and takes a photo at each point. A detector finds the landing bases, and the height and the lens turn each detection into a position on the floor. A base closer than 75 cm to one already visited is ignored, so the drone does not land twice in the same place.
+
+<Diagram name="cbrmap" />
+
+## Commands with the body
+
+A pose model finds 17 points of the person in front of the camera. Both arms flexed make the drone take off, crossed arms make it land, and the other positions move it.
+
+## In the competition
+
+We had these phases working in our tests, and in Vitória hardware and mechanical problems kept us from completing all of them. The packages were the part that ran best. The last phase was a maze, and I wrote a first solution for a small Tello on the same day. I tested it by hand, and we ran out of time to fly it.
+
+<Diagram name="maze" />

@@ -1,0 +1,50 @@
+---
+import { photo } from '~/lib/media';
+import { getCompetitions, monthOf, pathOf } from '~/lib/projects';
+import Pic from '~/components/media/Pic.astro';
+import '~/styles/competitions.css';
+
+const competitions = await getCompetitions();
+---
+
+<section id="competitions">
+  <div class="wrap">
+    <h2>Competitions</h2>
+    <p class="sub">
+      Flown with <a href="https://github.com/Black-Bee-Drones" target="_blank" rel="noopener">Black Bee Drones</a>, the drone team of UNIFEI.
+    </p>
+    <div id="course">
+      <svg id="course-line" aria-hidden="true"><path class="all"></path><path class="done"></path></svg>
+      <ol>
+        {competitions.map(({ id, data: { title, competition: c } }) => (
+          <li>
+            <button type="button" class="marker" data-marker={c.marker} aria-label={`Marker ${c.marker}, next to ${title}. Shows how much it is turned`}>
+              <canvas></canvas>
+              <span></span>
+            </button>
+            <a class="competition" href={pathOf(id)} data-astro-prefetch>
+              <div class="result">
+                <time datetime={c.date.slice(0, 7)}>{monthOf(c.date)}</time>
+                {c.result && <Fragment><b>{c.result}</b><span>{c.resultNote}</span></Fragment>}
+              </div>
+              <div class="cover"><Pic image={photo(c.photo)} alt="" sizes="(max-width: 700px) 80vw, 262px" max={860} position={c.position} /></div>
+              <div class="competition-text">
+                <h3>{title}</h3>
+                <p class="place">{c.place}</p>
+                {c.award && <em>{c.award}</em>}
+                <p>{c.mine}</p>
+                {c.registrations.length > 0 && <p class="credit">Software registered at INPI</p>}
+                {c.credit && <p class="credit">Photo by {c.credit}</p>}
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { whenNear } from '~/scripts/when-near';
+  whenNear('#course', () => import('~/scripts/markers'));
+</script>

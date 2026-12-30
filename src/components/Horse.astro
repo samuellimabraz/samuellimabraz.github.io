@@ -1,0 +1,10 @@
+---
+/** one frame of the gallop, from the shared file public/horse.svg */
+interface Props {
+  frame: number;
+  class?: string;
+}
+const { frame, class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="-205 -200 410 203" aria-hidden="true"><use href={`/horse.svg#f${frame}`} x="-205" y="-200" width="410" height="203"></use></svg>

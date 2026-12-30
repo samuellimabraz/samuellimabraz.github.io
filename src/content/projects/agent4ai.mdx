@@ -1,0 +1,26 @@
+---
+title: "Agent4ai"
+area: apps
+order: 60
+when: "2024"
+summary: "A chat assistant for new employees, written in five days as a challenge. Depending on the question, it looks in the company documents, searches the web or checks the calendar."
+cover:
+  drawing: agent4ai-graph
+  caption: "The path a question takes."
+  fit: true
+repo: "https://github.com/samuellimabraz/Agent4ai"
+builtWith: "LangGraph and Python."
+links:
+  - label: "Code"
+    url: https://github.com/samuellimabraz/Agent4ai
+---
+
+## How it works
+
+A first step decides where to look. If the answer turns out not to be useful, the question goes to the web and the answer is written again.
+
+## Searching the documents
+
+The documents are cut into short parts and saved with their embeddings. The question goes through the same embedding model, and the closest parts are given to the language model together with it.
+
+<Photo name="agent4ai-search" caption="How the assistant finds an answer in the documents." fit />

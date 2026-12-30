@@ -1,0 +1,70 @@
+---
+title: "SAE EletroQuad 2025"
+summary: "The first edition of SAE EletroQuad. The drone had to fly around colored posts, hang a hook on a hose and land on figures painted on the ground."
+cover:
+  clip: comp-slalom
+  caption: "The slalom between colored posts, sped up about three times."
+numbers:
+  - value: "3rd"
+    label: "best slalom score"
+  - value: "10th"
+    label: "of 19 teams overall"
+repo: "https://github.com/Black-Bee-Drones/SAE-Eletroquad"
+files:
+  - path: slalom/slalom/slalom_mission.py
+    about: "The slalom mission"
+builtWith: "ROS 2, OpenCV, YOLO, ONNX and ArduPilot."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/SAE-Eletroquad
+  - label: "Event"
+    url: https://saebrasil.org.br/noticias/competicao-eletroquad-sae-brasil-eletrobras-de-drones-autonomos-estreia-18-de-junho/
+competition:
+  marker: 2
+  date: "2025-06-01"
+  place: "São José dos Campos, Brazil"
+  result: "3rd"
+  resultNote: "best slalom score, 10th of 19 overall"
+  photo: slalom-arena
+  position: "50% 62%"
+  mine: "I worked on the slalom between colored posts and on the hook mission, in the first edition of the competition."
+  registrations:
+    - title: "Precision landing"
+      number: BR512026002297-5
+    - title: "Precision hook"
+      number: BR512026002299-1
+    - title: "Slalom"
+      number: BR512026002301-7
+---
+
+## What I did
+
+<Side>
+
+I wrote most of the slalom and of the hook mission, and adjusted both with the team in the arena.
+
+<Photo slot="media" name="sae25-table" caption="The team around the drones between two runs." />
+
+</Side>
+
+## The slalom
+
+The drone finds each post by its color, centers on it, estimates the distance from how wide it looks in the image and passes it on alternating sides.
+
+<Diagram name="slalom" />
+
+<Photo name="sae25-fit" caption="Curves I tested to turn the size of a post in the image into a distance." fit />
+
+## The first hook
+
+<Side>
+
+The hook mission used the same idea to find a red hose and go down over it.
+
+<Clip slot="media" id="hook-25-first" caption="One of the first successes in testing, with me and a colleague holding the hose." />
+
+</Side>
+
+## What we learned
+
+Color filters suffer with the sun and the shadows of an open arena. That is why the 2026 mission uses a trained model.

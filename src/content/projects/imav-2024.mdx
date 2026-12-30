@@ -1,0 +1,41 @@
+---
+title: "IMAV 2024"
+summary: "An indoor and an outdoor competition in Bristol about wildlife conservation. Indoors the drone had to complete five tasks in a row, and outdoors it searched for zebras from the air."
+cover:
+  clip: imav24-landing
+  caption: "Landing on a small stone table, one of our tests for the raised platform."
+repo: "https://github.com/Black-Bee-Drones/imav-2024"
+files:
+  - path: indoor/indoor/tasks/mangalarga.py
+    about: "The five tasks, named after the horse"
+builtWith: "ROS 2, YOLO, ArUco and YASMIN."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/imav-2024
+  - label: "Event"
+    url: https://www.imavs.org/2024/
+competition:
+  marker: 1
+  date: "2024-09-01"
+  place: "Bristol, United Kingdom"
+  photo: imav24-zebra
+  mine: "I developed the five indoor missions, from photographing a wildlife display to delivering a sample, and trained the model that finds zebras outdoors."
+---
+
+## The five tasks
+
+Photograph a display, cross a gate, land on a raised platform, deliver a sample and return to the start. I developed them as one state machine, and all of them share the same routine that searches for a printed marker and centers the drone on it. The file that runs them is called mangalarga.py, after a Brazilian breed of horse.
+
+<Diagram name="imav24" />
+
+<Photo name="imav24-marker" caption="A marker found by the drone, with its number." />
+
+## Zebras from the air
+
+A detector counts the zebras and places each one on a map with the GPS of the drone. I trained the model it uses, and a teammate led the outdoor mission.
+
+<Photo name="imav24-zebras" caption="Two paper zebras seen by the drone." />
+
+## What happened
+
+A few days before the event the drone hit a wall, and the tracking camera fell and broke its protective glass. The drone was unstable after that, and the indoor missions were not completed. In the following year we changed to a depth camera and visual SLAM.

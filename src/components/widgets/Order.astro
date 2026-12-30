@@ -1,0 +1,9 @@
+---
+import Bars from './Bars.astro';
+import { READING_ORDER } from './data';
+---
+
+<div class="panel">
+  <Bars rows={READING_ORDER} max={100} unit="%" highlight="Chunkr" label="Pages with the exact reading order" />
+  <p class="source">Pages with the exact reading order in the open benchmark. The numbers are the ones published with the dataset.</p>
+</div>

@@ -1,0 +1,31 @@
+---
+import { SECTIONS, SITE } from '~/data/site';
+import Horse from './Horse.astro';
+import '~/styles/header.css';
+
+interface Props {
+  /** section of the first page that the current page belongs to */
+  section?: string;
+}
+const { section } = Astro.props;
+const home = Astro.url.pathname === '/';
+---
+
+<header id="bar">
+  <div class="wrap">
+    <a class="brand" href={home ? '#top' : '/'} aria-label={`${SITE.name}, start of the page`}>
+      <Horse frame={4} />
+      <span>{SITE.name}</span>
+    </a>
+    <nav aria-label="Sections">
+      {SECTIONS.map((s) => (
+        <a href={home ? `#${s.id}` : s.id === 'contact' ? '#contact' : `/#${s.id}`} aria-current={section === s.id ? 'true' : undefined}>{s.label}</a>
+      ))}
+    </nav>
+    <a class="resume" href={SITE.resume} target="_blank" rel="noopener">Resume</a>
+  </div>
+</header>
+
+<script>
+  import '~/scripts/header';
+</script>

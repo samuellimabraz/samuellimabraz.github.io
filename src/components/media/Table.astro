@@ -1,0 +1,12 @@
+---
+/** a Markdown table with a title */
+interface Props {
+  caption: string;
+}
+const { caption } = Astro.props;
+---
+
+<div class="table">
+  <p class="table-title">{caption}</p>
+  <div class="scroll" tabindex="0" role="region" aria-label={caption}><slot /></div>
+</div>

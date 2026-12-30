@@ -1,0 +1,19 @@
+---
+/** a clip with its caption. It is never shown wider than the recording */
+import { ON_PHONE, clip } from '~/lib/media';
+import ClipFrame from './ClipFrame.astro';
+
+interface Props {
+  id: string;
+  caption: string;
+  /** on screen when the page opens */
+  first?: boolean;
+}
+const { id, caption, first = false } = Astro.props;
+const { w, h } = clip(id);
+---
+
+<figure class="media" style={`--ratio:${(w / h).toFixed(4)};--real:${w}px`}>
+  <ClipFrame id={id} alt={caption} sizes={`${ON_PHONE}, min(50vw, ${w}px)`} first={first} button />
+  <figcaption>{caption}</figcaption>
+</figure>

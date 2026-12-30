@@ -1,0 +1,44 @@
+---
+/** the class diagram of CafeDL, from its repository. It opens whole, and each package can be read up close */
+const SIZE = { w: 3930, h: 3590 };
+/** the frame of each package in the picture, in pixels */
+const PACKAGES: { name: string; color: string; box: [x: number, y: number, w: number, h: number]; says: string }[] = [
+  { name: 'Layers', color: '#a24603', box: [1358, 180, 1318, 1114], says: 'Every layer has a forward and a backward method. Dense and Conv2D also hold weights, so they extend TrainableLayer.' },
+  { name: 'Activations', color: '#c0392b', box: [484, 462, 786, 714], says: 'Each activation knows its value and its derivative. A layer asks for it by name, and the name is what gets saved with the model.' },
+  { name: 'Losses', color: '#6f4326', box: [114, 1306, 860, 416], says: 'The forward method measures the error, and the backward method gives the first gradient of the way back.' },
+  { name: 'Optimizers', color: '#2f7d4b', box: [1088, 1470, 1530, 1088], says: 'They all extend one class, which keeps the extra values that each layer needs, such as the two averages of Adam. The learning rate can also decay over time.' },
+  { name: 'Models', color: '#2c6a9c', box: [2832, 230, 658, 600], says: 'A builder collects the layers and gives back the network, which can predict, send the gradient back, and save or load itself.' },
+  { name: 'Training', color: '#8a6410', box: [2876, 910, 746, 844], says: 'The builder holds the settings of a run, and the trainer goes through the batches, evaluates and stops early.' },
+  { name: 'Metrics', color: '#8a4fa0', box: [416, 1872, 582, 552], says: 'Four metrics are for regression and four for classification, all behind the same interface.' },
+  { name: 'Data', color: '#1b6f73', box: [2652, 2718, 1272, 852], says: 'Loading, scaling and splitting the data, and the plots that compare it with the prediction.' },
+  { name: 'Database', color: '#526058', box: [1842, 2752, 438, 192], says: 'It saves the trained networks in MongoDB, and the game loads them from there.' },
+];
+const FILE = '/diagrams/cafedl-library.webp';
+const part = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
+---
+
+<div class="panel classes" id="classes" data-size={JSON.stringify([SIZE.w, SIZE.h])} data-packages={JSON.stringify(PACKAGES.map(({ box, says }) => ({ box, says })))}>
+  <div class="choices needs-js" role="group" aria-label="Part of the library">
+    <button type="button" class="pill" data-package="-1" aria-pressed="true">Whole library</button>
+    {PACKAGES.map((p, i) => <button type="button" class="pill" data-package={i} aria-pressed="false">{p.name}</button>)}
+  </div>
+  <div class="map">
+    <div class="plane" style={`--w:${SIZE.w}px;--h:${SIZE.h}px`}>
+      <img src={FILE} width={SIZE.w} height={SIZE.h} loading="lazy" decoding="async" alt="Class diagram of the library, with the packages for layers, activations, losses, optimizers, models, training, metrics, data and database" />
+      {PACKAGES.map(({ name, color, box: [x, y, w, h] }, i) => (
+        <div class="package needs-js" data-frame={i} aria-hidden="true" style={`--color:${color};left:${part(x, SIZE.w)};top:${part(y, SIZE.h)};width:${part(w, SIZE.w)};height:${part(h, SIZE.h)}`}><b>{name}</b></div>
+      ))}
+    </div>
+    <div class="map-zoom needs-js">
+      <button type="button" data-zoom="1.35" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="0.74" aria-label="Zoom out">−</button>
+    </div>
+  </div>
+  <p class="says needs-js" aria-live="polite">Choose a package to read its classes, and drag to move around.</p>
+  <p class="source">This is the class diagram of the repository. <a href={FILE} target="_blank" rel="noopener">Open it in full size</a></p>
+</div>
+
+<script>
+  import { whenNear } from '~/scripts/when-near';
+  whenNear('#classes', () => import('~/scripts/classes'));
+</script>

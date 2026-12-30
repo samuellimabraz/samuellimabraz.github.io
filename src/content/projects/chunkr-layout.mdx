@@ -1,0 +1,44 @@
+---
+title: "Chunkr Layout"
+area: models
+order: 30
+featured: "80.9% mAP@50 on 1,013 documents."
+when: "2025 to 2026"
+role: "Machine Learning Engineer at Chunkr"
+summary: "Models that find the parts of a page, such as text, tables and figures, and then put them in the order a person would read. I trained them and wrote the public article and benchmark."
+cover:
+  photo: chunkr-construction
+  caption: "Part of a construction sheet from the open benchmark, with the regions that a model has to find. People marked them by hand."
+  fit: true
+numbers:
+  - value: "80.9%"
+    label: "mAP@50 on 1,013 documents"
+  - value: "88.1%"
+    label: "pages with the exact reading order"
+  - value: "34.6 ms"
+    label: "per page"
+builtWith: "The code is private. The article and both benchmarks are public."
+links:
+  - label: "Article"
+    url: https://chunkr.ai/blog/introducing-chunkr-layout-1-state-of-the-art-document-layout-analysis
+  - label: "Reading order benchmark"
+    url: https://huggingface.co/datasets/ChunkrAI/chunkr-reading-order-bench-oss
+  - label: "Layout benchmark"
+    url: https://huggingface.co/datasets/ChunkrAI/chunkr-layout-bench-oss
+---
+
+## The problem
+
+Before software can search a document, it has to know what is a title, a table or a footnote, and in which order to read them. A page with three columns is easy for a person and hard for a program.
+
+## A page from the benchmark
+
+This is one of the 733 pages of the open benchmark. The regions and their order were marked by people, and this is what every model is compared with.
+
+<Try name="layout" />
+
+## Reading order
+
+Exact order is a hard test, because one swapped pair makes the whole page wrong. Kendall’s tau says how close the order is, and there the model reaches 98.2%.
+
+<Try name="order" />

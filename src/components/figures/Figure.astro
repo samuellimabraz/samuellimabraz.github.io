@@ -1,0 +1,50 @@
+---
+/** a drawing that explains a mission step by step. scripts/figure.ts plays it */
+import { type FigureData, sample, shape, transform } from '~/lib/ink/figure';
+import '~/styles/figure.css';
+
+interface Props {
+  figure: FigureData;
+}
+const { figure } = Astro.props;
+const { panels, tracks, steps, still, note } = figure;
+
+/** the still, for the first moment and for browsers without JavaScript */
+const at = (svg: string) =>
+  svg.replace(/<g data-in="([\d ]+)"(?: data-off="([\d.]+)")?>/g, (tag, on: string, off = '0') => (on.split(' ').includes(String(Math.floor(still) + 1)) ? tag : `${tag.slice(0, -1)} style="opacity:${off}">`)).replace(/<(\w+)([^>]*) data-track="(\w+)"([^>]*?)(\/?)>/g, (_, tag: string, before: string, id: string, after: string, end: string) => {
+    const track = tracks[id];
+    if (!track) throw new Error(`The figure has no track called "${id}".`);
+    const open = `<${tag}${before} data-track="${id}"${after}`;
+    if (track.kind === 'move') {
+      const p = sample(track.steps, still);
+      return `${open} transform="${transform(p)}"${(p[4] ?? 1) < 1 ? ` opacity="${p[4]}"` : ''}${end}>`;
+    }
+    if (track.kind === 'draw') return `${open} stroke-dashoffset="${1 - sample(track.steps, still)}"${end}>`;
+    if (track.kind === 'path') return `${open} d="${shape(sample(track.steps, still))}"${end}>`;
+    return `${open}>${sample(track.steps, still)}`;
+  });
+/** a number never leaves its unit in another line */
+const joined = (text: string) => text.replace(/(\d) (m|cm|px|cm\/s)(?![a-z])/g, '$1\u00a0$2');
+const total = steps.reduce((sum, s) => sum + s.seconds, 0);
+---
+
+<div class:list={['figure', { 'is-pair': panels[1] }]} data-figure data-still={still}>
+  <div class="figure-panels">
+    {panels.map((p) => p && <svg viewBox={`0 0 ${p.size[0]} ${p.size[1]}`} role="img" aria-label={p.label} style={`--w:${p.size[0]}`} set:html={at(p.svg)} />)}
+  </div>
+  <div class="figure-time">
+    <button type="button" class="figure-play" aria-label="Play the drawing"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M6 3.5v13l11-6.5z" /><path class="pause" d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z" /></svg><span>Play</span></button>
+    <input type="range" min="0" max={total} step="0.05" value={steps.slice(0, Math.floor(still)).reduce((sum, s) => sum + s.seconds, 0) + (still % 1) * steps[Math.floor(still)]!.seconds} aria-label="Moment of the drawing" />
+  </div>
+  <ol class="figure-steps" style={`--count:${steps.length}`}>
+    {steps.map((s) => (
+      <li data-seconds={s.seconds}><button type="button"><b>{s.title}</b> {joined(s.text)}</button></li>
+    ))}
+  </ol>
+  {note && <p class="figure-note">{note}</p>}
+  <script type="application/json" data-tracks set:html={JSON.stringify(tracks)} />
+</div>
+
+<script>
+  import '~/scripts/figure';
+</script>
