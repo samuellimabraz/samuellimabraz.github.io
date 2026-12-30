@@ -1,0 +1,655 @@
+#playground {
+  --ink: #eef4f8;
+  --soft: #b3c4d1;
+  --line: #33485a;
+  --focus: #ffb066;
+  --train: #ff9a45;
+  --test: #5cb1f2;
+  background: var(--night);
+  color: var(--ink);
+}
+
+#nn {
+  display: grid;
+  grid-template-columns: 316px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding-top: 26px;
+}
+
+.setup,
+.pane {
+  border-radius: var(--radius);
+  background: #172838;
+}
+
+/* setup */
+.setup details {
+  padding: 4px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.setup details:last-child {
+  border: 0;
+}
+
+.setup details[open] {
+  padding-bottom: 18px;
+}
+
+.setup summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.setup summary::-webkit-details-marker {
+  display: none;
+}
+
+.setup summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border: solid var(--soft);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.setup details[open] summary::after {
+  margin-top: 5px;
+  rotate: 225deg;
+}
+
+.setup h3 {
+  font-size: 17px;
+}
+
+.setup small {
+  margin-left: auto;
+  font-size: 14.5px;
+  color: var(--soft);
+}
+
+.setup details[open] small {
+  display: none;
+}
+
+.setup fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.setup legend,
+.choice span,
+.range span {
+  display: block;
+  padding: 0;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.setup output {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.range output {
+  float: right;
+}
+
+.range {
+  display: block;
+  padding-top: 12px;
+}
+
+#nn input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  accent-color: var(--orange);
+}
+
+.surfaces > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.surfaces label span {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  border: 1.5px solid #4a6276;
+  border-radius: 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.surfaces label:hover span {
+  border-color: #fff;
+}
+
+.surfaces :checked + span {
+  border-color: #eef4f8;
+  background: #eef4f8;
+  color: var(--night);
+}
+
+.surfaces :focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+#nn select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #101f2c;
+  font-size: 15.5px;
+}
+
+#nn option {
+  background: #101f2c;
+  color: #fff;
+}
+
+.choice span {
+  padding-bottom: 4px;
+}
+
+.layers li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 4px 0 14px;
+}
+
+.layers b {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.stepper output {
+  min-width: 26px;
+  text-align: center;
+}
+
+.stepper button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid #4a6276;
+  border-radius: 50%;
+  background: none;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.layer-count {
+  display: flex;
+  gap: 8px;
+}
+
+.layer-count .action {
+  flex: 1;
+  padding: 0 8px;
+  font-size: 15px;
+}
+
+/* actions */
+.action {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid #4a6276;
+  border-radius: 22px;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.action:hover:not(:disabled),
+.stepper button:hover:not(:disabled) {
+  border-color: #fff;
+}
+
+.action.main {
+  min-width: 116px;
+  border-color: var(--orange);
+  background: var(--orange);
+  color: #1c1206;
+}
+
+#nn button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 20px;
+}
+
+.actions,
+.results {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pass {
+  padding-left: 10px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.pass b {
+  font-size: 21px;
+  color: var(--ink);
+}
+
+.run-note {
+  width: 100%;
+  min-height: 1.5em;
+  font-size: 15.5px;
+  color: #ffc48a;
+}
+
+.pane {
+  padding: 16px;
+}
+
+/* the network */
+.graph {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  height: 100%;
+  min-height: 580px;
+}
+
+.graph .wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.layer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.layer small {
+  font-size: 14px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.layer > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+
+.neuron {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #0b1620;
+}
+
+.neuron canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.neuron.answer {
+  width: 88px;
+  height: 88px;
+}
+
+.neuron[aria-pressed='true'] {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.neuron.is-off canvas {
+  opacity: 0.28;
+}
+
+.neuron.is-off::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top right, transparent 47%, #fff 47% 53%, transparent 53%);
+}
+
+/* 3D */
+.stage {
+  position: relative;
+  overflow: hidden;
+  margin: -16px -16px 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.stage canvas {
+  width: 100%;
+  height: 510px;
+  cursor: grab;
+}
+
+.stage canvas:active {
+  cursor: grabbing;
+}
+
+.stage canvas:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--radius);
+}
+
+.view-buttons {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+}
+
+.view-buttons button {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 19px;
+  background: rgb(238 244 248 / 0.14);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.view-buttons button:hover {
+  background: rgb(238 244 248 / 0.28);
+}
+
+.hint {
+  position: absolute;
+  left: 16px;
+  bottom: 6px;
+  font-size: 14px;
+  color: var(--soft);
+  pointer-events: none;
+}
+
+.is-held .hint {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .is-held .hint {
+    opacity: 1;
+  }
+}
+
+.is-missing canvas,
+.is-missing .view-buttons {
+  display: none;
+}
+
+.is-missing .hint {
+  position: static;
+  padding: 16px;
+}
+
+.explain {
+  min-height: 4.4em;
+  padding-top: 8px;
+  line-height: 1.45;
+}
+
+.neuron-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* results */
+.results {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 36px;
+}
+
+.results table {
+  border-collapse: collapse;
+}
+
+.results th,
+.results td {
+  padding: 8px 0 8px 20px;
+  font-size: 15.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.results thead th {
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.results th:first-child {
+  padding-left: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.results td {
+  min-width: 92px;
+  font-size: 22px;
+  font-weight: 640;
+}
+
+.results tbody th::before,
+.curve figcaption span[class]::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  margin-right: 8px;
+  border-radius: 2px;
+  vertical-align: 4px;
+  background: var(--color);
+}
+
+.results .train {
+  --color: var(--train);
+}
+
+.results .test {
+  --color: var(--test);
+}
+
+.results .before {
+  --color: #8ba0b0;
+}
+
+.curve svg {
+  width: 100%;
+  height: 230px;
+}
+
+.curve path {
+  fill: none;
+  stroke: var(--color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.curve path.before {
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+
+.curve .rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.curve .pointer {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.curve text {
+  font: 400 13px var(--font);
+  fill: var(--soft);
+}
+
+.curve figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  padding-left: 44px;
+  font-size: 14.5px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.curve figcaption span:last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 1180px) {
+  #nn {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+
+  .run {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage canvas {
+    height: 420px;
+  }
+
+  .graph {
+    min-height: 430px;
+  }
+
+  .explain {
+    min-height: 3em;
+  }
+}
+
+@media (max-width: 860px) {
+  #nn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results table {
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .pane {
+    padding: 14px;
+  }
+
+  .stage {
+    margin: -14px -14px 0;
+  }
+
+  .stage canvas {
+    height: 330px;
+  }
+
+  .graph {
+    gap: 2px;
+    min-height: 360px;
+  }
+
+  .neuron {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+  }
+
+  .neuron.answer {
+    width: 48px;
+    height: 48px;
+  }
+
+  .layer small {
+    font-size: 13px;
+  }
+
+  .curve svg {
+    height: 180px;
+  }
+
+  .results td {
+    min-width: 72px;
+    font-size: 19px;
+    white-space: nowrap;
+  }
+
+  .results th,
+  .results td {
+    padding-left: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .neuron {
+    width: 30px;
+    height: 30px;
+  }
+
+  .layer small {
+    font-size: 11.5px;
+  }
+}

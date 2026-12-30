@@ -1,0 +1,117 @@
+---
+/** the playground. The page is written here and scripts/playground.ts brings it to life */
+import { DEFAULTS, LIMITS, OPTIMIZERS, SURFACES } from '~/lib/playground/settings';
+import '~/styles/playground.css';
+
+const power = (base: number) => (v: number) => Math.log(v) / Math.log(base);
+const ranges = {
+  samples: { ...LIMITS.samples, label: 'Examples', value: DEFAULTS.samples },
+  noise: { ...LIMITS.noise, label: 'Noise', value: DEFAULTS.noise },
+  testShare: { ...LIMITS.testShare, label: 'Kept apart to test', value: DEFAULTS.testShare },
+  learningRate: { ...LIMITS.learningRate, label: 'Learning rate', value: power(10)(DEFAULTS.learningRate) },
+  batchSize: { ...LIMITS.batchSize, label: 'Batch size', value: power(2)(DEFAULTS.batchSize) },
+  passes: { ...LIMITS.passes, label: 'Passes over the examples', value: DEFAULTS.passes },
+};
+type Name = keyof typeof ranges;
+const examples: Name[] = ['samples', 'noise', 'testShare'];
+const training: Name[] = ['learningRate', 'batchSize', 'passes'];
+---
+
+<section id="playground">
+  <div class="wrap">
+    <h2>Playground</h2>
+    <p class="sub">
+      I wrote this neural network library while I was studying how networks learn, and everything here runs on it in your browser. Set up the network and train it, watch what each neuron sees, and turn one off to find out how much it was helping.
+    </p>
+    <noscript><p class="sub">The playground needs JavaScript. The code of the library is in the <a href="https://github.com/samuellimabraz/samuellimabraz.github.io/tree/main/src/lib/nn">repository of this site</a>.</p></noscript>
+
+    <div id="nn" class="needs-js">
+      <form class="setup" aria-label="Setup" autocomplete="off">
+        <details open>
+          <summary><h3>Examples</h3><small data-summary="examples"></small></summary>
+          <fieldset class="surfaces">
+            <legend>Surface to learn</legend>
+            <div>
+              {SURFACES.map((s) => (
+                <label><input class="quiet" type="radio" name="surface" value={s.id} checked={s.id === DEFAULTS.surface} /><span>{s.name}</span></label>
+              ))}
+            </div>
+          </fieldset>
+          {examples.map((name) => {
+            const { label, ...range } = ranges[name];
+            return <label class="range"><span>{label} <output data-value={name}></output></span><input type="range" name={name} {...range} /></label>;
+          })}
+        </details>
+        <details open>
+          <summary><h3>Network</h3><small data-summary="network"></small></summary>
+          <ol class="layers"></ol>
+          <div class="layer-count">
+            <button type="button" class="action" data-layers="1">Add a layer</button>
+            <button type="button" class="action" data-layers="-1">Remove the last</button>
+          </div>
+        </details>
+        <details open>
+          <summary><h3>Training</h3><small data-summary="training"></small></summary>
+          <label class="choice"><span>Optimizer</span><select name="optimizer">{OPTIMIZERS.map((o) => <option value={o.id}>{o.name}</option>)}</select></label>
+          {training.map((name) => {
+            const { label, ...range } = ranges[name];
+            return <label class="range"><span>{label} <output data-value={name}></output></span><input type="range" name={name} {...range} /></label>;
+          })}
+        </details>
+      </form>
+
+      <div class="run">
+        <div class="actions">
+          <button type="button" class="action main" data-do="train">Train</button>
+          <button type="button" class="action" data-do="one">One pass</button>
+          <button type="button" class="action" data-do="reset">Reset</button>
+          <p class="pass" aria-live="off"><b>0</b> of <span>{DEFAULTS.passes}</span> passes</p>
+          <p class="run-note" role="status"></p>
+        </div>
+
+        <div class="pane network">
+          <h3 class="quiet">The network</h3>
+          <div class="graph" role="group" aria-label="The network. Every square is one neuron and what it answers across the whole surface"></div>
+        </div>
+
+        <div class="pane view">
+          <h3 class="quiet">What it has learned</h3>
+          <div class="stage">
+            <canvas tabindex="0" role="img" aria-label="The surface the network has learned so far, in 3D. The arrow keys turn it, and plus and minus zoom"></canvas>
+            <div class="view-buttons" role="group" aria-label="View">
+              <button type="button" data-view="in" aria-label="Zoom in">+</button>
+              <button type="button" data-view="out" aria-label="Zoom out">−</button>
+              <button type="button" data-view="top">Top</button>
+              <button type="button" data-view="reset">Reset view</button>
+            </div>
+            <p class="hint"></p>
+          </div>
+          <p class="explain" aria-live="polite"></p>
+          <div class="neuron-buttons">
+            <button type="button" class="action" data-do="switch" hidden>Turn this neuron off</button>
+            <button type="button" class="action" data-do="whole" hidden>See the whole network</button>
+          </div>
+        </div>
+
+        <div class="pane results">
+          <table>
+            <thead><tr><th scope="col">Result on</th><th scope="col">Error</th><th scope="col">Fit</th></tr></thead>
+            <tbody>
+              <tr class="train"><th scope="row">the ones it trains on</th><td data-score="train.error"></td><td data-score="train.fit"></td></tr>
+              <tr class="test"><th scope="row">the ones kept apart</th><td data-score="test.error"></td><td data-score="test.fit"></td></tr>
+            </tbody>
+          </table>
+          <figure class="curve">
+            <svg role="img" aria-label="The error after each pass, on the examples it trains on and on the ones kept apart"></svg>
+            <figcaption></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { whenNear } from '~/scripts/when-near';
+  whenNear('#nn', () => import('~/scripts/playground'));
+</script>

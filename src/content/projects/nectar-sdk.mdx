@@ -1,0 +1,70 @@
+---
+title: "Nectar SDK"
+area: robots
+order: 10
+featured: "Flown at every competition since 2024."
+when: "2024 to today"
+role: "Lead developer, Black Bee Drones"
+summary: "The software our drone team builds its missions on. The same mission can fly on different drones, with different cameras, and in simulation before the real flight."
+cover:
+  clip: nectar-two-drones
+  caption: "Two of our drones taking off from the same field."
+numbers:
+  - value: "2 lines"
+    label: "changed to move a mission from ArduPilot to PX4"
+  - value: "1 mission"
+    label: "for the simulator and the real drone"
+repo: "https://github.com/Black-Bee-Drones/nectar-sdk"
+files:
+  - path: nectar/nectar/control/localization/frames.py
+    about: "Turning a pose and its uncertainty into another set of axes, with no matrix product"
+  - path: nectar/nectar/control/vehicle/navigator.py
+    about: "PID and setpoint strategies in three frames"
+  - path: nectar/nectar/control/vehicle/gps_utils.py
+    about: "Geoid correction, so altitude above the sea and above the ellipsoid agree"
+  - path: nectar/nectar/vision/algorithms/line/line_detector.py
+    about: "Five ways of finding a line in an image"
+builtWith: "ROS 2, Python, MAVROS, MAVLink, OpenCV, YOLO, RF-DETR, Gazebo and Docker."
+links:
+  - label: "Documentation"
+    url: https://black-bee-drones.github.io/nectar-sdk/
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/nectar-sdk
+---
+
+## Why it exists
+
+Every new drone or camera meant rewriting a good part of the mission code. We also needed to test a mission before trusting it with a real vehicle.
+
+## How it is organized
+
+A mission talks to one flight interface, and behind it there can be ArduPilot, PX4, a Bebop or a Crazyflie. Cameras follow the same idea, so a RealSense, an OAK-D or a USB camera can be swapped without touching the mission.
+
+Detection, segmentation and classification models plug into the same place. PID navigation works in body, world and takeoff frames, and the drone turns to its heading before it moves, because otherwise the error would rotate while the controller is correcting it.
+
+<Diagram name="nectar" />
+
+## Before the real flight
+
+The same code runs in the Gazebo simulator, so most mistakes are found on the ground. The control window shows the state of the drone and sends it commands in both cases.
+
+<Clip id="nectar-sim" caption="The control window flying a drone in the simulator." />
+
+## Finding a line
+
+<Side>
+
+Following a line is one of the tasks we repeat most, so the kit has five ways of finding one. Two use the Hough transform, and the others fit a rectangle, an ellipse or a line with RANSAC. The mission chooses the one that works best with that floor and that light.
+
+<Photo slot="media" name="nectar-lines" caption="The same line found with the five methods, from the raw frame to the center and the angle." fit />
+
+</Side>
+
+## What I did
+
+I designed the kit and I am its lead developer. Teammates wrote and tested parts of it, and every mission sends something back. The code is public, with documentation in English and Portuguese.
+
+<Row>
+  <Clip id="nectar-square" caption="One of our drones flying the square from the documentation." />
+  <Photo name="team-field" caption="Black Bee Drones at UNIFEI. Photo by Cleber Gonçalves." />
+</Row>

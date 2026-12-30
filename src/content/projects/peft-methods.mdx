@@ -1,0 +1,42 @@
+---
+title: "Fine-tuning with less memory"
+area: models
+order: 50
+when: "2024 to 2025"
+role: "Article, at Tech4Humans"
+summary: "An article about ways to adapt a language model by training only a small part of it. In my comparison, the method that trained the least had the best ROUGE scores."
+cover:
+  photo: peft-search
+  caption: "Each line is one training run of the search, from its settings on the left to its scores on the right."
+numbers:
+  - value: "0.13%"
+    label: "of the parameters trained with IA3"
+  - value: "55%"
+    label: "smaller model in memory with QLoRA"
+builtWith: "Transformers, PEFT and bitsandbytes."
+links:
+  - label: "Article"
+    url: https://huggingface.co/blog/samuellimabraz/peft-methods
+  - label: "Em português"
+    url: https://ainews.net.br/ajuste-fino-de-modelos-transformers-atraves-detecnicas-peft-parameter-efficient-fine-tuning/
+  - label: "Notebook"
+    url: https://colab.research.google.com/drive/1B9RsKLMa8SwTxLsxRT8g9OedK10zfBEP?usp=sharing
+---
+
+## The question
+
+How much of a model do you need to train to teach it a new task? I compared full fine-tuning, LoRA, QLoRA and IA3 on the same dialogues, and wrote about how each one works.
+
+<Diagram name="trained" />
+
+## What I found
+
+IA3 trained about 290 thousand parameters and had the best ROUGE scores on this small dataset. It also took the longest to train.
+
+<Try name="peft" />
+
+## Looking for good settings
+
+LoRA has a few settings that change the result a lot, so I searched for them before comparing.
+
+<Photo name="peft-curves" caption="Scores on the validation dialogues during the first ten runs of the search." />

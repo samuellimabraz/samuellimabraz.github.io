@@ -1,0 +1,51 @@
+---
+import { INTRO } from '~/data/profile';
+import { LINKS, SITE } from '~/data/site';
+import { OPENING } from '~/data/opening';
+import { clip, ON_PHONE } from '~/lib/media';
+import { getCompetitions, pathOf } from '~/lib/projects';
+import ClipFrame from '~/components/media/ClipFrame.astro';
+import PauseButton from '~/components/PauseButton.astro';
+import '~/styles/opening.css';
+
+const titles = new Map((await getCompetitions()).map((c) => [c.id, c.data.title]));
+const panels = OPENING.map((p) => {
+  const title = titles.get(p.page);
+  if (!title) throw new Error(`src/data/opening.ts asks for the page "${p.page}", which does not exist.`);
+  const { w, h } = clip(p.clip);
+  return { ...p, title, path: pathOf(p.page), ratio: (w / h).toFixed(4) };
+});
+const [first] = panels;
+---
+
+<section id="top" class="wrap" aria-label="Introduction">
+  <div class="intro">
+    <h1>{SITE.name}</h1>
+    <div>
+      <p>{INTRO}</p>
+      <p class="links">
+        {[LINKS.github, LINKS.huggingFace, LINKS.linkedin].map((l) => (
+          <a href={l.url} target="_blank" rel="noopener">{l.label}</a>
+        ))}
+        <a href="#contact">Email</a>
+      </p>
+    </div>
+  </div>
+  <div id="opening" role="group" aria-label="Five clips from the drones">
+    {panels.map((p, i) => (
+      <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} style={`--ratio:${p.ratio}`} data-caption={p.caption} data-title={p.title} data-path={p.path}>
+        <ClipFrame id={p.clip} alt="" sizes={`${ON_PHONE}, 860px`} position={p.position} first={i === 0} />
+        <b>{p.label}</b>
+        <s></s>
+      </button>
+    ))}
+  </div>
+  <div class="opening-caption">
+    <PauseButton />
+    <p id="opening-caption">{first!.caption} <a href={first!.path}>{first!.title}</a></p>
+  </div>
+</section>
+
+<script>
+  import '~/scripts/opening';
+</script>

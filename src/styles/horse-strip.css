@@ -1,0 +1,52 @@
+#strip {
+  display: flex;
+  justify-content: center;
+  gap: 1%;
+  padding: 26px 2vw 0;
+  overflow: hidden;
+  background: var(--tint);
+  color: #4a3120;
+}
+
+#strip div {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 200px;
+  border-bottom: 3px solid #4a3120;
+}
+
+#strip svg {
+  width: 100%;
+  height: auto;
+}
+
+#strip .keypoints {
+  position: absolute;
+  inset: 0;
+}
+
+#strip line {
+  stroke: var(--rust);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+#strip circle {
+  fill: #fff;
+  stroke: var(--rust);
+  stroke-width: 3;
+}
+
+#strip .is-on use {
+  opacity: 0.16;
+}
+
+@media (max-width: 700px) {
+  #strip {
+    gap: 0;
+  }
+
+  #strip div:nth-child(n + 6) {
+    display: none;
+  }
+}

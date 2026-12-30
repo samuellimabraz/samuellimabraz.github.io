@@ -1,0 +1,376 @@
+.project {
+  padding-top: 22px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 560;
+  color: var(--soft);
+}
+
+.project h1 {
+  font-size: clamp(34px, 4.4vw, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+}
+
+.project-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px 56px;
+  padding-top: 10px;
+}
+
+.project-top.with-cover {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+}
+
+.project-top.tall {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+.project-top .media-row {
+  justify-content: flex-end;
+  padding-top: 6px;
+}
+
+.project-top .media {
+  --tallest: 600px;
+}
+
+.summary {
+  max-width: 36em;
+  padding-top: 14px;
+  font-size: clamp(19px, 1.75vw, 22px);
+  line-height: 1.45;
+}
+
+.meta {
+  padding-top: 12px;
+  color: var(--soft);
+}
+
+.project .links {
+  padding-top: 6px;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 22px;
+  max-width: 560px;
+  padding-top: 26px;
+}
+
+.numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.numbers dd {
+  font-size: 30px;
+  font-weight: 640;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--rust);
+}
+
+.numbers dt {
+  max-width: 15em;
+  padding-top: 5px;
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.lead {
+  padding-top: 28px;
+}
+
+.project-body {
+  padding-top: 44px;
+}
+
+.project-body.with-menu {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: start;
+  gap: 0 56px;
+}
+
+/* parts of the page, beside the text or in a bar above it */
+.parts {
+  position: sticky;
+  top: calc(var(--header) + 24px);
+  display: grid;
+  border-left: 2px solid var(--line);
+}
+
+.parts a {
+  margin-left: -2px;
+  padding: 8px 0 8px 16px;
+  border-left: 3px solid transparent;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.parts a:hover {
+  color: var(--ink);
+}
+
+.parts [aria-current] {
+  border-color: var(--orange);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* the text of the project */
+.text {
+  padding-bottom: 54px;
+}
+
+.text h2 {
+  padding-top: 54px;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.text h2:first-child {
+  padding-top: 0;
+}
+
+.text > p,
+.side-text p {
+  max-width: 39em;
+  padding-top: 10px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.text > :is(.media, .media-row) + p {
+  padding-top: 26px;
+}
+
+.text p a {
+  text-decoration-color: var(--orange);
+}
+
+.text > .media,
+.text > .media-row {
+  margin-top: 22px;
+}
+
+.side .media-row {
+  padding-top: 14px;
+}
+
+.text > p.built {
+  max-width: 44em;
+  padding-top: 22px;
+  font-size: 17px;
+  color: var(--soft);
+}
+
+.files {
+  padding-top: 14px;
+}
+
+.files li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.45;
+}
+
+.files a {
+  overflow-wrap: anywhere;
+  text-decoration-color: var(--orange);
+}
+
+.files span {
+  display: block;
+  color: var(--soft);
+}
+
+/* tables and code */
+.table {
+  padding-top: 20px;
+}
+
+.table-title {
+  padding-bottom: 8px;
+  font-weight: 600;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table table {
+  width: 100%;
+  min-width: 460px;
+  max-width: 720px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 11px 10px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+  font-weight: 500;
+  text-align: left;
+}
+
+.table td:last-child {
+  font-weight: 640;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding-top: 20px;
+}
+
+.compare figcaption {
+  padding-bottom: 7px;
+  font-weight: 600;
+}
+
+.compare pre {
+  overflow-x: auto;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--tint);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* previous and next */
+.neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-top: 10px;
+  padding: 26px 0 50px;
+  border-top: 1px solid var(--line);
+}
+
+.neighbors a {
+  font-size: 21px;
+  font-weight: 620;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.neighbors a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--orange);
+}
+
+.neighbors span {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.neighbors .after {
+  margin-left: auto;
+  text-align: right;
+}
+
+@media (max-width: 1000px) {
+  /* the sections of the first page leave the bar, so the parts of this page can use the space */
+  .project-page {
+    --header: 58px;
+  }
+
+  .project-page #bar nav {
+    display: none;
+  }
+
+  .project-top.with-cover,
+  .project-top.tall,
+  .project-body.with-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-top .media-row {
+    justify-content: flex-start;
+  }
+
+  .project-body {
+    padding-top: 20px;
+  }
+
+  .project-body.with-menu {
+    scroll-padding-top: 120px;
+  }
+
+  .parts {
+    top: var(--header);
+    z-index: 20;
+    display: flex;
+    overflow-x: auto;
+    margin: 0 -20px 26px;
+    padding-inline: 10px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    scrollbar-width: none;
+  }
+
+  .parts::-webkit-scrollbar {
+    display: none;
+  }
+
+  .parts a {
+    flex: none;
+    margin: 0;
+    padding: 11px 10px 10px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+
+  .text h2 {
+    scroll-margin-top: 48px;
+  }
+}
+
+@media (max-width: 700px) {
+  .numbers {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 16px;
+  }
+
+  .numbers dd {
+    font-size: 26px;
+  }
+
+  .numbers dt {
+    font-size: 14.5px;
+  }
+
+  .text h2 {
+    padding-top: 42px;
+  }
+
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

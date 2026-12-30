@@ -1,0 +1,33 @@
+---
+import { DIGITS } from './data';
+
+const most = Math.max(...DIGITS.flat());
+const shade = (value: number, right: boolean) => {
+  if (!value) return { background: '#f3f6ee', dark: false };
+  // White text needs a green of at least 0.7 to be readable, and the green with less than that takes dark text up to 0.55.
+  const share = value / most;
+  const alpha = !right ? 0.1 + 0.09 * value : share > 0.4 ? 0.5 + 0.5 * share : 0.15 + share;
+  return { background: `rgb(${right ? '27 61 42' : '226 113 26'} / ${alpha.toFixed(2)})`, dark: right && alpha >= 0.7 };
+};
+const total = DIGITS.flat().reduce((a, b) => a + b, 0);
+const correct = DIGITS.reduce((a, row, i) => a + row[i]!, 0);
+---
+
+<div class="panel">
+  <p class="table-title">Rows are the real digit and columns are the answer</p>
+  <table class="digits">
+    <thead><tr><td></td>{DIGITS.map((_, i) => <th scope="col">{i}</th>)}</tr></thead>
+    <tbody>
+      {DIGITS.map((row, i) => (
+        <tr>
+          <th scope="row">{i}</th>
+          {row.map((value, j) => {
+            const { background, dark } = shade(value, i === j);
+            return <td title={`${value} times a ${i} was read as ${j}`} style={`background:${background};color:${dark ? '#fff' : '#16211b'}`}>{value || ''}</td>;
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="source">Green is a correct answer and orange is a mistake. {correct} of the {total} images were read correctly.</p>
+</div>

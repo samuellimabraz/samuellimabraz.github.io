@@ -1,0 +1,719 @@
+{
+ "imav23-landing": {
+  "key": "961d2756dc3b",
+  "w": 1280,
+  "h": 720,
+  "duration": 8,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 1819191,
+    "ssim": 0.967366,
+    "av1Bytes": 1392196,
+    "ssimAv1": 0.968995
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 1176398,
+    "ssim": 0.96811,
+    "av1Bytes": 886702,
+    "ssimAv1": 0.971007
+   }
+  ]
+ },
+ "comp-hook": {
+  "key": "69598e00b280",
+  "w": 1280,
+  "h": 720,
+  "duration": 7.6,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 3289729,
+    "ssim": 0.854514,
+    "av1Bytes": 0
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 1670297,
+    "ssim": 0.830026,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "imav25-smoke": {
+  "key": "6faea8eaeb82",
+  "w": 464,
+  "h": 700,
+  "duration": 11.2,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 464,
+    "h": 700,
+    "bytes": 977551,
+    "ssim": 0.988067,
+    "av1Bytes": 765746,
+    "ssimAv1": 0.986017
+   }
+  ]
+ },
+ "imav26-gate": {
+  "key": "56f5fb5b0de9",
+  "w": 854,
+  "h": 480,
+  "duration": 15.92,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 1394327,
+    "ssim": 0.990341,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "imav24-landing": {
+  "key": "7c2779e67a08",
+  "w": 478,
+  "h": 600,
+  "duration": 13.2,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 478,
+    "h": 600,
+    "bytes": 1074906,
+    "ssim": 0.98256,
+    "av1Bytes": 883341,
+    "ssimAv1": 0.982173
+   }
+  ]
+ },
+ "nectar-two-drones": {
+  "key": "1dc268cc428f",
+  "w": 1280,
+  "h": 720,
+  "duration": 10,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 3433047,
+    "ssim": 0.982598,
+    "av1Bytes": 0
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 2124080,
+    "ssim": 0.957597,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "nectar-sim": {
+  "key": "96a674029071",
+  "w": 1280,
+  "h": 720,
+  "duration": 14,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 596529,
+    "ssim": 0.997525,
+    "av1Bytes": 0
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 409571,
+    "ssim": 0.996036,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "nectar-square": {
+  "key": "15a2f7649421",
+  "w": 1280,
+  "h": 720,
+  "duration": 12,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 3003288,
+    "ssim": 0.984485,
+    "av1Bytes": 0
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 2362130,
+    "ssim": 0.979917,
+    "av1Bytes": 1784184,
+    "ssimAv1": 0.972027
+   }
+  ]
+ },
+ "nectar-interface": {
+  "key": "70d7d83e2e50",
+  "w": 1280,
+  "h": 720,
+  "duration": 16,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 679188,
+    "ssim": 0.995995,
+    "av1Bytes": 0
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 568230,
+    "ssim": 0.992347,
+    "av1Bytes": 407239,
+    "ssimAv1": 0.993059
+   }
+  ]
+ },
+ "indoor-test-23-t265": {
+  "key": "90e74519d1a2",
+  "w": 1280,
+  "h": 720,
+  "duration": 14,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 1538704,
+    "ssim": 0.980328,
+    "av1Bytes": 940900,
+    "ssimAv1": 0.984262
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 1023766,
+    "ssim": 0.980381,
+    "av1Bytes": 696355,
+    "ssimAv1": 0.984794
+   }
+  ]
+ },
+ "t265-trace": {
+  "key": "245939de4c5d",
+  "w": 1280,
+  "h": 720,
+  "duration": 8,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 435231,
+    "ssim": 0.994567,
+    "av1Bytes": 0
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 302600,
+    "ssim": 0.994349,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "isaac-ros": {
+  "key": "f3e9f695996b",
+  "w": 1278,
+  "h": 720,
+  "duration": 15,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1278,
+    "h": 720,
+    "bytes": 3040343,
+    "ssim": 0.988183,
+    "av1Bytes": 2373742,
+    "ssimAv1": 0.987205
+   },
+   {
+    "w": 852,
+    "h": 480,
+    "bytes": 1907045,
+    "ssim": 0.986601,
+    "av1Bytes": 1563836,
+    "ssimAv1": 0.986767
+   }
+  ]
+ },
+ "vslam-map": {
+  "key": "44b65bddb51e",
+  "w": 1280,
+  "h": 720,
+  "duration": 14,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 624314,
+    "ssim": 0.997774,
+    "av1Bytes": 0
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 459295,
+    "ssim": 0.996357,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "cinewhoop-crash": {
+  "key": "9d2efd3dfd11",
+  "w": 480,
+  "h": 864,
+  "duration": 5.2,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 480,
+    "h": 864,
+    "bytes": 1015403,
+    "ssim": 0.985561,
+    "av1Bytes": 857055,
+    "ssimAv1": 0.982175
+   }
+  ]
+ },
+ "roboarm-sim": {
+  "key": "71cea7b562df",
+  "w": 640,
+  "h": 484,
+  "duration": 9,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 640,
+    "h": 484,
+    "bytes": 522560,
+    "ssim": 0.993568,
+    "av1Bytes": 452013,
+    "ssimAv1": 0.990918
+   }
+  ]
+ },
+ "cafedl-game": {
+  "key": "d5483862cd78",
+  "w": 768,
+  "h": 560,
+  "duration": 9,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 768,
+    "h": 560,
+    "bytes": 86184,
+    "ssim": 0.999571,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "tinyml-live": {
+  "key": "35c708fa6a5d",
+  "w": 568,
+  "h": 572,
+  "duration": 12,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 568,
+    "h": 572,
+    "bytes": 405515,
+    "ssim": 0.995477,
+    "av1Bytes": 228991,
+    "ssimAv1": 0.992607
+   }
+  ]
+ },
+ "pble-board": {
+  "key": "fb86ba8ca690",
+  "w": 480,
+  "h": 854,
+  "duration": 14,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 480,
+    "h": 854,
+    "bytes": 1880520,
+    "ssim": 0.990218,
+    "av1Bytes": 1255154,
+    "ssimAv1": 0.985058
+   }
+  ]
+ },
+ "kruskal": {
+  "key": "e4b5c2b7be02",
+  "w": 720,
+  "h": 1280,
+  "duration": 6.4,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 720,
+    "h": 1280,
+    "bytes": 1088873,
+    "ssim": 0.990595,
+    "av1Bytes": 0
+   },
+   {
+    "w": 480,
+    "h": 854,
+    "bytes": 733317,
+    "ssim": 0.993019,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "imav26-sim-gate": {
+  "key": "251409152f61",
+  "w": 640,
+  "h": 480,
+  "duration": 12,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 640,
+    "h": 480,
+    "bytes": 692032,
+    "ssim": 0.99426,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "imav25-platform": {
+  "key": "8e97979ff82d",
+  "w": 720,
+  "h": 1280,
+  "duration": 14.3,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 720,
+    "h": 1280,
+    "bytes": 5766496,
+    "ssim": 0.981894,
+    "av1Bytes": 4407851,
+    "ssimAv1": 0.975486
+   },
+   {
+    "w": 480,
+    "h": 854,
+    "bytes": 3002091,
+    "ssim": 0.97523,
+    "av1Bytes": 2233160,
+    "ssimAv1": 0.965092
+   }
+  ]
+ },
+ "imav25-gate-entry": {
+  "key": "c4be93e71c86",
+  "w": 720,
+  "h": 1280,
+  "duration": 14,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 720,
+    "h": 1280,
+    "bytes": 3623467,
+    "ssim": 0.982622,
+    "av1Bytes": 3067986,
+    "ssimAv1": 0.980818
+   },
+   {
+    "w": 480,
+    "h": 854,
+    "bytes": 2551232,
+    "ssim": 0.98298,
+    "av1Bytes": 1889566,
+    "ssimAv1": 0.979235
+   }
+  ]
+ },
+ "imav25-poles": {
+  "key": "683037abfea2",
+  "w": 720,
+  "h": 880,
+  "duration": 17.5,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 720,
+    "h": 880,
+    "bytes": 5674419,
+    "ssim": 0.977759,
+    "av1Bytes": 0
+   },
+   {
+    "w": 480,
+    "h": 586,
+    "bytes": 3655104,
+    "ssim": 0.975202,
+    "av1Bytes": 2841200,
+    "ssimAv1": 0.964342
+   }
+  ]
+ },
+ "imav25-gate-live": {
+  "key": "e5a2d6f36d02",
+  "w": 848,
+  "h": 478,
+  "duration": 8,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 848,
+    "h": 478,
+    "bytes": 1580985,
+    "ssim": 0.984562,
+    "av1Bytes": 1222011,
+    "ssimAv1": 0.977467
+   }
+  ]
+ },
+ "imav25-h-live": {
+  "key": "85ee3c80bec4",
+  "w": 718,
+  "h": 478,
+  "duration": 7.4,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 718,
+    "h": 478,
+    "bytes": 1031489,
+    "ssim": 0.988137,
+    "av1Bytes": 708239,
+    "ssimAv1": 0.985865
+   }
+  ]
+ },
+ "comp-cbr": {
+  "key": "e79db39f9c97",
+  "w": 404,
+  "h": 720,
+  "duration": 18.21,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 404,
+    "h": 720,
+    "bytes": 2628717,
+    "ssim": 0.984943,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "comp-slalom": {
+  "key": "cfb446c1b0e3",
+  "w": 1280,
+  "h": 720,
+  "duration": 16,
+  "speed": 3,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 720,
+    "bytes": 6532445,
+    "ssim": 0.959648,
+    "av1Bytes": 4039305,
+    "ssimAv1": 0.947723
+   },
+   {
+    "w": 854,
+    "h": 480,
+    "bytes": 3251402,
+    "ssim": 0.943173,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "hook-25-first": {
+  "key": "3cb2a2a208d5",
+  "w": 720,
+  "h": 1280,
+  "duration": 9.8,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 720,
+    "h": 1280,
+    "bytes": 1856724,
+    "ssim": 0.982607,
+    "av1Bytes": 1388411,
+    "ssimAv1": 0.983582
+   },
+   {
+    "w": 480,
+    "h": 854,
+    "bytes": 1279791,
+    "ssim": 0.982332,
+    "av1Bytes": 1002985,
+    "ssimAv1": 0.982825
+   }
+  ]
+ },
+ "line-23-live": {
+  "key": "518266a92df7",
+  "w": 718,
+  "h": 478,
+  "duration": 6,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 718,
+    "h": 478,
+    "bytes": 508921,
+    "ssim": 0.98765,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "farm-depth": {
+  "key": "6970b4214d69",
+  "w": 1280,
+  "h": 1440,
+  "duration": 6.6,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 1440,
+    "bytes": 5171424,
+    "ssim": 0.964825,
+    "av1Bytes": 3895255,
+    "ssimAv1": 0.96172
+   },
+   {
+    "w": 848,
+    "h": 954,
+    "bytes": 2048650,
+    "ssim": 0.962752,
+    "av1Bytes": 1314529,
+    "ssimAv1": 0.960041
+   }
+  ]
+ },
+ "farm-detect": {
+  "key": "2b1ccc546365",
+  "w": 1280,
+  "h": 1440,
+  "duration": 6.6,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 1440,
+    "bytes": 5888095,
+    "ssim": 0.918722,
+    "av1Bytes": 0
+   },
+   {
+    "w": 848,
+    "h": 954,
+    "bytes": 2377938,
+    "ssim": 0.921567,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "farm-pose": {
+  "key": "75bffafc2815",
+  "w": 1280,
+  "h": 1440,
+  "duration": 6.6,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 1440,
+    "bytes": 5478651,
+    "ssim": 0.935327,
+    "av1Bytes": 0
+   },
+   {
+    "w": 848,
+    "h": 954,
+    "bytes": 2283917,
+    "ssim": 0.932997,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "farm-motion": {
+  "key": "bbfb6850d1d0",
+  "w": 1280,
+  "h": 1440,
+  "duration": 6.6,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 1440,
+    "bytes": 6314593,
+    "ssim": 0.905331,
+    "av1Bytes": 0
+   },
+   {
+    "w": 848,
+    "h": 954,
+    "bytes": 2565952,
+    "ssim": 0.897657,
+    "av1Bytes": 0
+   }
+  ]
+ },
+ "farm-edges": {
+  "key": "2839e1664206",
+  "w": 1280,
+  "h": 1440,
+  "duration": 6.6,
+  "speed": 1,
+  "sizes": [
+   {
+    "w": 1280,
+    "h": 1440,
+    "bytes": 6222720,
+    "ssim": 0.954664,
+    "av1Bytes": 0
+   },
+   {
+    "w": 848,
+    "h": 954,
+    "bytes": 2549479,
+    "ssim": 0.947225,
+    "av1Bytes": 0
+   }
+  ]
+ }
+}

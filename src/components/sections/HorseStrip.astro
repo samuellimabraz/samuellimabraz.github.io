@@ -1,0 +1,9 @@
+---
+/** the ten frames of the gallop. The one that lights up follows the scroll, with its keypoints, as in the header */
+import Horse from '~/components/Horse.astro';
+import '~/styles/horse-strip.css';
+---
+
+<div id="strip" aria-hidden="true">
+  {Array.from({ length: 10 }, (_, i) => <div><Horse frame={i} /></div>)}
+</div>

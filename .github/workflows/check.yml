@@ -1,0 +1,63 @@
+# types, lint, unit tests, build and browser tests. The other two workflows call this one
+name: Check
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Pictures made in earlier builds
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.astro
+          key: pictures-${{ hashFiles('src/media/**') }}
+          restore-keys: pictures-
+      - run: npm run check
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 3
+
+  browsers:
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Firefox only finds a graphics driver for the 3D view when there is a screen
+      - run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a' || '' }} npx playwright test --project "${{ matrix.browser }}-*"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: report-${{ matrix.browser }}
+          path: playwright-report
+          retention-days: 7

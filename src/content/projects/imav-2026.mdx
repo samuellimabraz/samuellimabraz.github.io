@@ -1,0 +1,64 @@
+---
+title: "IMAV 2026"
+summary: "An indoor and outdoor competition in Strasbourg. Indoors and without GPS, the drone had to cross windows, bars and tubes, and our team finished seventh of fourteen."
+cover:
+  clip: imav26-gate
+  caption: "Crossing the window in a test, with the detector view on the right."
+numbers:
+  - value: "7th"
+    label: "of 14 teams indoors"
+repo: "https://github.com/Black-Bee-Drones/imav-2026"
+files:
+  - path: indoor/indoor/gate_range.py
+    about: "The two distances and how they are joined"
+  - path: indoor/indoor/states/obstacle/window.py
+    about: "Aligning, approaching and crossing"
+  - path: indoor/indoor/states/obstacle/tubes.py
+    about: "The detour around the tubes"
+builtWith: "Nectar SDK, RealSense D435i, YOLO, Isaac ROS and Jetson Orin Nano."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/imav-2026
+  - label: "Window detector"
+    url: https://huggingface.co/blackbeedrones/gate-imav26-last
+  - label: "Official result"
+    url: https://www.imavs.org/2026/competition-results/
+competition:
+  marker: 6
+  date: "2026-09-01"
+  place: "Strasbourg, France"
+  result: "7th"
+  resultNote: "of 14 teams indoors"
+  photo: imav26-drone
+  position: "40% 50%"
+  mine: "I trained the window detector the drone used and wrote most of the passage through the windows, which measures the distance with color and depth."
+---
+
+## My part
+
+I worked mostly on the first mission, the obstacle course. I trained the window detector used in the competition and wrote most of the passage around it, working directly on the computer of the drone. I also collected and labeled data, tested, and helped newer members with their missions.
+
+## How it crosses a window
+
+The drone measures its distance to the window in two ways. One is how wide the frame looks in the image. The other is the depth camera, read only on the frame itself and not on the wall behind it. When both agree within 40 cm it uses the average, and when they do not it trusts depth.
+
+It centers until the error stays under 5 cm for ten frames, moves closer slowly and then crosses in one movement. If the window leaves the image, it goes back and searches again.
+
+<Diagram name="window" />
+
+<Photo name="imav26-window-seg" caption="The window seen by the camera and by the model." />
+
+## Bars and tubes
+
+Between the two windows there are a red bar to fly over, two blue bars to fly under and a group of tubes. The red bar and the first blue one are only 1 m apart, so the drone has to come down between them. It then avoids the tubes with a detour to the right and stops in front of the second window.
+
+<Diagram name="course" />
+
+## Practicing in simulation
+
+We rebuilt the arena in Gazebo, so the same mission could be tested many times before the real drone.
+
+<Row>
+  <Photo name="imav26-gazebo" caption="The indoor arena in the simulator, with the two camera views on the right." />
+  <Clip id="imav26-sim-gate" caption="The window detector running in the simulator." />
+</Row>

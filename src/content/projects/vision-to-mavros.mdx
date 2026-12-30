@@ -1,0 +1,63 @@
+---
+title: "Flying indoors without GPS"
+area: robots
+order: 20
+featured: "Flew at CBR 2025 and IMAV 2025."
+when: "2023 to 2025"
+role: "ROS 2 port and integration, Black Bee Drones"
+summary: "A drone indoors has no GPS, so it needs another way to know where it is. I take the position estimated by a camera and give it to the flight controller."
+cover:
+  clip: indoor-test-23-t265
+  caption: "Holding position in the university gym with the first tracking camera we used."
+repo: "https://github.com/Black-Bee-Drones/vision_to_mavros"
+files:
+  - path: src/vision_to_mavros.cpp
+    about: "The node that rotates and publishes each pose"
+  - path: launch/t265_all_nodes_launch.py
+    about: "Everything needed to start the full system"
+builtWith: "ROS 2, C++, TF2, MAVROS, ArduPilot, Intel RealSense, Isaac ROS and Jetson Orin Nano."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/vision_to_mavros
+---
+
+## The problem
+
+Without GPS the flight controller cannot hold its place, and a small error in direction is enough to send the drone the wrong way.
+
+## The first camera
+
+We started with the Intel T265, a camera that follows its own movement. I ported to ROS 2, in C++, the bridge that Thien Nguyen had written for ROS 1, and integrated it on our drones. The camera and the flight controller use different axes, so each pose is rotated twice before it is sent, and the front of the drone is aligned with the room at launch.
+
+<Diagram name="pose" />
+
+<Clip id="t265-trace" caption="The camera drawing its own path while I move it by hand." />
+
+## Why we changed
+
+A few days before IMAV 2024 the drone hit a wall, and the tracking camera fell and broke its protective glass. We had navigation problems after that. In 2025 a partner gave us a depth camera, we added a Jetson, and we moved to visual SLAM. The SLAM is NVIDIA’s Isaac ROS, and the integration with our drones is ours.
+
+<Row>
+  <Clip id="isaac-ros" caption="Moving the depth camera by hand to see the map follow." />
+  <Clip id="vslam-map" caption="The map of points grows while the camera moves through a room." />
+</Row>
+
+## Not every test ends well
+
+<Side>
+
+This was a test in the lab in 2023, with a small drone that was still learning to hold its place.
+
+<Clip slot="media" id="cinewhoop-crash" caption="It goes up well and comes down badly." />
+
+</Side>
+
+## Where it flew
+
+<Side>
+
+The visual SLAM setup flew at CBR 2025 and IMAV 2025, and it is part of Nectar SDK today.
+
+<Photo slot="media" name="fisheye" caption="The team seen by the tracking camera." fit />
+
+</Side>

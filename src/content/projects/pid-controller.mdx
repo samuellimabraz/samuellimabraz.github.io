@@ -1,0 +1,37 @@
+---
+title: "PID controller for ROS 2"
+area: robots
+order: 30
+when: "2025"
+role: "Black Bee Drones"
+summary: "A controller in C++ that turns an error into a movement, for example how far the drone is from the center of a line. You can adjust it while it is running."
+cover:
+  clip: nectar-interface
+  caption: "Changing the gains and watching the response against the target."
+repo: "https://github.com/Black-Bee-Drones/pid-controller"
+files:
+  - path: include/pid_controller/pid.hpp
+    about: "The controller itself"
+  - path: src/pid_controller_node.cpp
+    about: "The ROS 2 node around it"
+builtWith: "ROS 2 and C++."
+links:
+  - label: "Code"
+    url: https://github.com/Black-Bee-Drones/pid-controller
+---
+
+## The problem
+
+Each mission had its own copy of the same controller, with its own mistakes. I wrote one PID as a ROS 2 node that can also be loaded inside another process.
+
+## How it works
+
+It limits the output and stops the integral from growing when the drone cannot follow. The gains can be changed in flight.
+
+<Diagram name="pid" />
+
+<Photo name="pid-step" caption="A step response recorded while tuning. The target is in red, the measured value in green and the command in blue." fit />
+
+## Where it was used
+
+It centered the drone on the red hose and on the blue line at SAE EletroQuad 2025.

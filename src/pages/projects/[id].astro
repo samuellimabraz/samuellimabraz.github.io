@@ -1,0 +1,104 @@
+---
+import { render } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import Clip from '~/components/media/Clip.astro';
+import Compare from '~/components/media/Compare.astro';
+import Drawing from '~/components/media/Drawing.astro';
+import Photo from '~/components/media/Photo.astro';
+import Row from '~/components/media/Row.astro';
+import Side from '~/components/media/Side.astro';
+import Table from '~/components/media/Table.astro';
+import Diagram from '~/components/project/Diagram.astro';
+import Try from '~/components/project/Try.astro';
+import { SITE } from '~/data/site';
+import { clip, photo, poster } from '~/lib/media';
+import { getCompetitions, getProjects, monthOf, pathOf, type Project } from '~/lib/projects';
+import '~/styles/project.css';
+
+export async function getStaticPaths() {
+  const lists: Project[][] = [await getProjects(), await getCompetitions()];
+  return lists.flatMap((list) => list.map((project, i) => ({ params: { id: project.id }, props: { project, before: list[i - 1], after: list[i + 1] } })));
+}
+
+interface Props {
+  project: Project;
+  before?: Project;
+  after?: Project;
+}
+const { project, before, after } = Astro.props;
+const { title, summary, cover, lead, numbers, role, when, repo, files, builtWith, links, competition } = project.data;
+const { Content, headings } = await render(project);
+const list = competition ? { id: 'competitions', name: 'competitions', before: 'Later', after: 'Earlier' } : { id: 'projects', name: 'projects', before: 'Previous', after: 'Next' };
+
+const sections = [...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })), ...(files.length ? [{ id: 'code', text: 'Code' }] : []), ...(competition?.registrations.length ? [{ id: 'registered-software', text: 'Registered software' }] : [])];
+const withMenu = sections.length > 2;
+const { w, h } = cover.clip ? clip(cover.clip) : cover.photo ? { w: photo(cover.photo).width, h: photo(cover.photo).height } : { w: 16, h: 10 };
+const hasCover = !cover.symbols && !lead;
+const meta = [competition && `${competition.place}, ${monthOf(competition.date)}`, when, role].filter(Boolean).join('. ');
+const share = cover.photo ? photo(cover.photo) : cover.clip ? poster(cover.clip) : undefined;
+const built = builtWith && (builtWith.startsWith('The ') ? builtWith : `Built with ${builtWith}`);
+---
+
+<Base title={`${title}, ${SITE.name}`} description={summary} shareImage={share} section={list.id} class="project-page" type="article">
+  <article class="project wrap">
+    <a class="back" href={`/#${list.id}`}>Back to {list.name}</a>
+    <div class:list={['project-top', { 'with-cover': hasCover, tall: hasCover && w < h }]}>
+      <header>
+        <h1>{title}</h1>
+        <p class="summary">{summary}</p>
+        {meta && <p class="meta">{meta}</p>}
+        {links.length > 0 && <p class="links">{links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</p>}
+        {numbers.length > 0 && <dl class="numbers">{numbers.map((n) => <div><dt>{n.label}</dt><dd>{n.value}</dd></div>)}</dl>}
+      </header>
+      {hasCover && (
+        <Row>
+          {cover.clip && <Clip id={cover.clip} caption={cover.caption!} first />}
+          {cover.photo && <Photo name={cover.photo} caption={cover.caption!} fit={cover.fit} first />}
+          {cover.drawing && <Drawing name={cover.drawing} caption={cover.caption!} />}
+        </Row>
+      )}
+    </div>
+    {lead && <div class="lead"><Try name={lead} /></div>}
+
+    <div class:list={['project-body', { 'with-menu': withMenu }]}>
+      {withMenu && (
+        <nav class="parts" aria-label="Parts of this page">
+          {sections.map((s) => <a href={`#${s.id}`}>{s.text}</a>)}
+        </nav>
+      )}
+      <div class="text">
+        <Content components={{ Clip, Compare, Diagram, Drawing, Photo, Row, Side, Table, Try }} />
+        {files.length > 0 && (
+          <Fragment>
+            <h2 id="code">Code</h2>
+            <ul class="files">
+              {files.map((f) => (
+                <li>
+                  <a href={`${repo}/blob/HEAD/${f.path}`} target="_blank" rel="noopener"><code>{f.path}</code></a>
+                  <span>{f.about}</span>
+                </li>
+              ))}
+            </ul>
+          </Fragment>
+        )}
+        {competition && competition.registrations.length > 0 && (
+          <Fragment>
+            <h2 id="registered-software">Registered software</h2>
+            <p>UNIFEI registered this software at INPI, the Brazilian patent and trademark office, in 2026, with teammates as co-authors.</p>
+            <ul class="files">{competition.registrations.map((r) => <li>{r.title}<span>{r.number}</span></li>)}</ul>
+          </Fragment>
+        )}
+        {built && <p class="built">{built}</p>}
+      </div>
+    </div>
+
+    <nav class="neighbors" aria-label={`Other ${list.name}`}>
+      {before && <a href={pathOf(before.id)}><span>{list.before}</span>{before.data.title}</a>}
+      {after && <a class="after" href={pathOf(after.id)}><span>{list.after}</span>{after.data.title}</a>}
+    </nav>
+  </article>
+</Base>
+
+<script>
+  import '~/scripts/parts';
+</script>

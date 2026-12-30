@@ -1,0 +1,30 @@
+---
+import { photo } from '~/lib/media';
+import Pic from '~/components/media/Pic.astro';
+import { REGIONS, REGION_COLORS, REGION_PAGE as PAGE } from './data';
+const colorOf = (kind: string) => REGION_COLORS.find((c) => c.kinds.includes(kind))!.color;
+---
+
+<div class="panel layout" id="layout" data-regions={JSON.stringify(REGIONS)}>
+  <div class="choices needs-js" role="group" aria-label="What to show">
+    <button type="button" class="pill" data-mode="regions" aria-pressed="true">Regions</button>
+    <button type="button" class="pill" data-mode="order" aria-pressed="false">Reading order</button>
+  </div>
+  <div class="page">
+    <Pic image={photo('layout-page')} alt="A report page with four columns, charts and notes" sizes="(max-width: 1000px) 100vw, 900px" quality={86} />
+    {REGIONS.map(([kind, x, y, w, h], i) => (
+      <div class="mark" data-region={i} style={`--color:${colorOf(kind)};left:${(x / PAGE.w) * 100}%;top:${(y / PAGE.h) * 100}%;width:${(w / PAGE.w) * 100}%;height:${(h / PAGE.h) * 100}%`}></div>
+    ))}
+    <svg viewBox={`0 0 ${PAGE.w} ${PAGE.h}`} aria-hidden="true"></svg>
+  </div>
+  <p class="says" aria-live="polite">There are {REGIONS.length} regions.</p>
+  <ul class="key">{REGION_COLORS.map((c) => <li><i style={`--color:${c.color}`}></i>{c.name}</li>)}</ul>
+  <p class="source">
+    The page is from the <a href="https://huggingface.co/datasets/ChunkrAI/chunkr-reading-order-bench-oss" target="_blank" rel="noopener">open benchmark of Chunkr</a>, published with the MIT license.
+  </p>
+</div>
+
+<script>
+  import { whenNear } from '~/scripts/when-near';
+  whenNear('#layout', () => import('~/scripts/layout'));
+</script>

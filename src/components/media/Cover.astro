@@ -1,0 +1,24 @@
+---
+/** the picture of a project in a card or in the list */
+import type { Project } from '~/lib/projects';
+import { drawing, photo, poster } from '~/lib/media';
+import ClipFrame from './ClipFrame.astro';
+import Pic from './Pic.astro';
+
+interface Props {
+  cover: Project['data']['cover'];
+  sizes: string;
+  /** the small version in the list, always still */
+  small?: boolean;
+}
+const { cover, sizes, small = false } = Astro.props;
+const Svg = cover.drawing ? drawing(cover.drawing) : null;
+---
+
+<div class:list={['cover', { fit: cover.fit || Svg }]}>
+  {cover.clip && small && <Pic image={poster(cover.clip)} alt="" sizes={sizes} max={640} position={cover.position} />}
+  {cover.clip && !small && <ClipFrame id={cover.clip} alt="" sizes={sizes} position={cover.position} native={false} />}
+  {cover.photo && <Pic image={photo(cover.photo)} alt="" sizes={sizes} max={1100} position={cover.position} />}
+  {Svg && <Svg width="100%" height="100%" aria-hidden="true" />}
+  {cover.symbols && <span class="symbols" aria-hidden="true">{small ? cover.symbols.split(' ')[0] : cover.symbols}</span>}
+</div>

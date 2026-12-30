@@ -1,0 +1,187 @@
+/* covers of the cards and of the list */
+.cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 16 / 10.4;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(20 40 28 / 0.13);
+  pointer-events: none;
+}
+
+.cover img,
+.cover video,
+.cover svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the clip fills its frame, so the player knows how much of it is on screen */
+.cover .clip,
+#opening .clip {
+  position: absolute;
+  inset: 0;
+}
+
+.cover img {
+  transition: scale 0.5s;
+}
+
+.cover.fit {
+  background: #fff;
+}
+
+.cover.fit img,
+.cover.fit svg {
+  padding: 5%;
+  object-fit: contain;
+}
+
+.cover .symbols {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #f3dfc4;
+  font-size: clamp(26px, 2.7vw, 38px);
+  letter-spacing: 0.1em;
+}
+
+/* a clip is its still with the video on top. The video appears when it is really playing */
+.clip video {
+  opacity: 0;
+  object-position: var(--position, 50% 50%);
+  transition: opacity 0.2s;
+}
+
+.clip video.is-ready {
+  opacity: 1;
+}
+
+.clip-button {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.94);
+  color: #16211b;
+}
+
+.clip-button:not(.is-on) i {
+  margin-left: 4px;
+}
+
+/* pictures and clips inside a page */
+.media {
+  width: 100%;
+  max-width: min(var(--real), var(--tallest, 560px) * var(--ratio));
+}
+
+.media .clip,
+.media .frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--ratio);
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+
+.media img,
+.media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media.fit .frame {
+  padding: 14px;
+  aspect-ratio: auto;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+a.frame {
+  display: block;
+  cursor: zoom-in;
+}
+
+.media.fit img {
+  position: static;
+  height: auto;
+  aspect-ratio: var(--ratio);
+}
+
+.media .drawing svg {
+  height: auto;
+}
+
+.media figcaption {
+  padding-top: 9px;
+  font-size: 15.5px;
+  line-height: 1.42;
+  color: var(--soft);
+}
+
+.media-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.media-row > .media {
+  flex: var(--ratio) 1 0;
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0 40px;
+}
+
+.side .media {
+  --tallest: 420px;
+}
+
+@media (max-width: 700px) {
+  .media-row {
+    flex-direction: column;
+  }
+
+  .media-row > .media {
+    flex: none;
+  }
+
+  .media {
+    --tallest: 70vh;
+  }
+
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side .media {
+    --tallest: 70vh;
+  }
+}

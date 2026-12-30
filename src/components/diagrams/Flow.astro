@@ -1,0 +1,36 @@
+---
+/** boxes and arrows. The boxes are HTML, so the text can be read and selected, and scripts/arrows.ts draws the arrows between them */
+import type { Box, FlowData, Group } from './flows';
+import '~/styles/diagrams.css';
+
+interface Props {
+  flow: FlowData;
+}
+const { flow } = Astro.props;
+const isGroup = (b: Box | Group): b is Group => 'group' in b;
+---
+
+<div class="flow" data-arrows={JSON.stringify(flow.arrows)}>
+  <svg class="arrows" aria-hidden="true"></svg>
+  {flow.columns.map((column) => (
+    <div class="column">
+      {column.map((item) =>
+        isGroup(item) ? (
+          <div class="group" data-box={item.id}>
+            <strong>{item.group}</strong>
+            {item.boxes.map((b) => (
+              <div class:list={['box', b.tone]}><b>{b.title}</b>{b.text && <span>{b.text}</span>}</div>
+            ))}
+          </div>
+        ) : (
+          <div class:list={['box', item.tone]} data-box={item.id}><b>{item.title}</b>{item.text && <span>{item.text}</span>}</div>
+        ),
+      )}
+    </div>
+  ))}
+</div>
+{flow.note && <p class="note-below">{flow.note}</p>}
+
+<script>
+  import '~/scripts/arrows';
+</script>

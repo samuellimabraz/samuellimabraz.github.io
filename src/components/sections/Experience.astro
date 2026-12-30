@@ -1,0 +1,43 @@
+---
+import { CERTIFICATES, EDUCATION, EXPERIENCE, PUBLICATIONS } from '~/data/profile';
+import { photo } from '~/lib/media';
+import Pic from '~/components/media/Pic.astro';
+import Places from '~/components/Places.astro';
+import '~/styles/experience.css';
+---
+
+<section id="experience">
+  <div class="wrap">
+    <div class="part">
+      <h2>Experience</h2>
+      <Places list={EXPERIENCE} level={3} />
+    </div>
+    <div class="part" id="education">
+      <h3>Education</h3>
+      <Places list={EDUCATION} level={4} />
+    </div>
+    <div class="part" id="publications">
+      <h3>Publications</h3>
+      <ol class="publications">
+        {PUBLICATIONS.map((p) => (
+          <li><a href={p.url} target="_blank" rel="noopener">{p.title}</a><span>{p.about}, {p.year}</span></li>
+        ))}
+      </ol>
+    </div>
+    <div class="part" id="certificates">
+      <h3>Certificates</h3>
+      <ul class="certificates">
+        {CERTIFICATES.map((c) => (
+          <li>
+            <a class="certificate" href={c.file} target="_blank" rel="noopener">
+              <Pic image={photo(c.image)} alt="" sizes="(max-width: 700px) 84px, 230px" max={640} />
+              <b>{c.title}</b>
+              <small>{c.by}, {c.when}</small>
+            </a>
+            <a class="verify" href={c.verify} target="_blank" rel="noopener" aria-label={`Verify ${c.title}`}>Verify</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

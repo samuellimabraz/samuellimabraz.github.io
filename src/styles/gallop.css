@@ -1,0 +1,61 @@
+.gallop {
+  position: fixed;
+  left: 0;
+  bottom: -4px;
+  z-index: 90;
+  width: 430px;
+  aspect-ratio: 42 / 30;
+  pointer-events: none;
+  transform: translateX(-120%);
+  will-change: transform;
+}
+
+.gallop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.gallop img.shown {
+  visibility: visible;
+}
+
+.gallop b {
+  position: absolute;
+  left: 69%;
+  bottom: 81%;
+  rotate: -3deg;
+  padding: 17px 30px 27px;
+  color: #21130d;
+  font-size: 29px;
+  font-style: italic;
+  font-stretch: 78%;
+  font-weight: 820;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.gallop b svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gallop b span {
+  position: relative;
+}
+
+@media (max-width: 700px) {
+  .gallop {
+    width: 290px;
+  }
+
+  .gallop b {
+    left: 48%;
+    padding: 13px 22px 21px;
+    font-size: 22px;
+  }
+}

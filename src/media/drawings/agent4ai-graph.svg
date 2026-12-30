@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1090" height="600" viewBox="0 0 1090 600" font-family="Archivo, Arial, sans-serif" font-size="20" font-weight="600" fill="none" text-anchor="middle">
+  <g stroke="#6f4326" stroke-width="3">
+    <path d="M126 320H168"/>
+    <path d="M320 296C362 296 340 72 384 72"/>
+    <path d="M320 308C360 308 348 192 384 192"/>
+    <path d="M320 320H784"/>
+    <path d="M320 334C362 334 340 512 384 512"/>
+    <path d="M540 192H594"/>
+    <path d="M540 512H594"/>
+    <path d="M540 72H900V282"/>
+    <path d="M770 192H848V282"/>
+    <path d="M660 226V474"/>
+    <path d="M770 498H838V362"/>
+    <path d="M896 356V526H778"/>
+    <path d="M940 320H996"/>
+  </g>
+  <g fill="#6f4326">
+    <path d="M176 320l-13-7v14zM392 72l-13-7v14zM392 192l-13-7v14zM792 320l-13-7v14zM392 512l-13-7v14zM602 192l-13-7v14zM602 512l-13-7v14zM900 290l-7-13h14zM848 290l-7-13h14zM660 482l-7-13h14zM838 354l-7 13h14zM770 526l13-7v14zM1004 320l-13-7v14z"/>
+  </g>
+  <rect x="6" y="290" width="120" height="60" rx="30" fill="#dbe8f1"/>
+  <rect x="1004" y="290" width="80" height="60" rx="30" fill="#f6dfc3"/>
+  <g fill="#1b3d2a">
+    <rect x="176" y="282" width="144" height="76" rx="12"/>
+    <rect x="602" y="158" width="168" height="68" rx="12"/>
+    <rect x="392" y="478" width="148" height="68" rx="12"/>
+    <rect x="792" y="290" width="148" height="66" rx="12"/>
+  </g>
+  <g fill="#ebf0e4" stroke="#c4cfbb" stroke-width="2">
+    <rect x="392" y="38" width="148" height="68" rx="12"/>
+    <rect x="392" y="158" width="148" height="68" rx="12"/>
+    <rect x="602" y="478" width="168" height="68" rx="12"/>
+  </g>
+  <g fill="#16211b">
+    <text x="66" y="327">Question</text>
+    <text x="1044" y="327">End</text>
+    <text x="466" y="79">Calendar</text>
+    <text x="466" y="199">Documents</text>
+    <text x="686" y="519">Search the web</text>
+  </g>
+  <g fill="#fff">
+    <text x="248" y="313">Decide where</text>
+    <text x="248" y="338">to look</text>
+    <text x="686" y="199">Do they help?</text>
+    <text x="466" y="519">Plan a search</text>
+    <text x="866" y="330">Answer</text>
+  </g>
+  <g fill="#526058" font-size="18" font-weight="500">
+    <text x="808" y="182">yes</text>
+    <text x="640" y="272">no</text>
+    <text x="500" y="309">no search needed</text>
+    <text x="968" y="300">useful</text>
+    <text x="902" y="440" text-anchor="start">not useful</text>
+  </g>
+</svg>

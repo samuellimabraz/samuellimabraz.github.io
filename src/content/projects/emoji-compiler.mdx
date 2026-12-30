@@ -1,0 +1,66 @@
+---
+title: "EmojiCompiler"
+area: study
+order: 10
+when: "2024"
+role: "Compilers course, with two classmates"
+summary: "A programming language made of emojis. In it 🤔 means if, 🧄 means while and 💩 is the remainder of a division. The compiler turns the program into C and runs it."
+cover:
+  symbols: "🤔 🧄 💩"
+repo: "https://github.com/samuellimabraz/EmojiCompiler"
+builtWith: "Python, PLY and C."
+links:
+  - label: "Code"
+    url: https://github.com/samuellimabraz/EmojiCompiler
+---
+
+## The same program twice
+
+It says if a number is even. The emojis are what you write and the C is what the compiler creates.
+
+<Compare>
+
+<figure>
+<figcaption>In emojis</figcaption>
+
+```text
+ℹ️ 👨 🤜🤛👉
+    ℹ️ num🟰86❣
+    🤔🤜num💩2🟰🟰0🤛
+    👉
+        🖨🤜🙏eh par \n🙏🤛❣
+    👈
+    🔄 0❣
+👈
+```
+
+</figure>
+
+<figure>
+<figcaption>The C it becomes</figcaption>
+
+```text
+#include <stdio.h>
+
+int main (){
+    int num=86;
+    if (num%2==0)
+    {
+        printf("eh par \n");
+    }
+    return 0;
+}
+```
+
+</figure>
+
+</Compare>
+
+## How it reads the program
+
+Each command is a path between states. The compiler follows it one symbol at a time, and when the C compiler finds an error, its message is translated back into emojis.
+
+<Row>
+  <Photo name="emoji-if" caption="The path to read an if." fit />
+  <Photo name="emoji-while" caption="The path to read a while." fit />
+</Row>

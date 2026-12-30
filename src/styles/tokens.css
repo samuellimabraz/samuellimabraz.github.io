@@ -1,0 +1,46 @@
+/* colors, type and sizes used everywhere. Dark sections change the same names, so components follow without extra rules */
+@font-face {
+  font-family: Archivo;
+  src: url(/fonts/archivo.woff2) format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+/* the fallback takes the same space as Archivo, so nothing moves when the font arrives */
+@font-face {
+  font-family: 'Archivo fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue');
+  size-adjust: 98.5%;
+  ascent-override: 89%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --paper: #f7f8f3;
+  --card: #fff;
+  --ink: #16211b;
+  --soft: #526058;
+  --line: #d8dfd1;
+  --tint: #ebf0e4;
+  --forest: #1b3d2a;
+  --deep: #122b1d;
+  --night: #0f1c28;
+  --earth: #241911;
+  --orange: #ff9330;
+  --rust: #a24603;
+  --blue: #2c6a9c;
+  --brown: #6f4326;
+  --focus: #c25a08;
+
+  --radius: 14px;
+  --header: 72px;
+  --font: Archivo, 'Archivo fallback', 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+@media (max-width: 1000px) {
+  :root {
+    --header: 104px;
+  }
+}
