@@ -19,6 +19,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : 4,
   timeout: 45_000,
+  // ends before the limit of the job, so the report is still saved
+  globalTimeout: process.env.CI ? 15 * 60_000 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
   webServer: { command: `npx astro preview --port ${PORT}`, port: PORT, reuseExistingServer: !process.env.CI },

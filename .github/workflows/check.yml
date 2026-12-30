@@ -11,6 +11,7 @@ permissions:
 jobs:
   site:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -35,6 +36,7 @@ jobs:
   browsers:
     needs: site
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +53,8 @@ jobs:
           name: site
           path: dist
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npx playwright test --project "${{ matrix.browser }}-*"
+      # Firefox only finds a graphics driver for the 3D view when there is a screen
+      - run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a' || '' }} npx playwright test --project "${{ matrix.browser }}-*"
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
