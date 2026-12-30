@@ -22,7 +22,7 @@ interface Props {
 const { title, description, shareImage, section, class: className, schema, hidden = false, type = 'website' } = Astro.props;
 const address = new URL(Astro.url.pathname, Astro.site).href;
 const share = shareImage ? await getImage({ src: shareImage, width: 1200, height: 630, fit: 'cover', format: 'jpeg', quality: 80 }) : null;
-const picture = new URL(share ? share.src : '/assets/og.jpg', Astro.site).href;
+const picture = new URL(share ? share.src : '/assets/og-sae25.jpg', Astro.site).href;
 ---
 
 <!doctype html>
